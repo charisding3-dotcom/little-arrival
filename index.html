@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Little Arrival — Baby's Arrival Registry</title>
-  <!-- Load Inter and Fraunces fonts for warm editorial legibility -->
+  <!-- Load Cormorant Garamond and Plus Jakarta Sans fonts for warm minimalist editorial legibility -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <!-- Load Tailwind CSS -->
@@ -18,8 +18,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
-            serif: ["Fraunces", "Georgia", "serif"]
+            sans: ["Plus Jakarta Sans", "system-ui", "-apple-system", "sans-serif"],
+            serif: ["Cormorant Garamond", "Georgia", "serif"]
           },
           colors: {
             cream: "#FAF8F5",
@@ -122,7 +122,7 @@
         onclick="openShareModal()"
         class="flex items-center gap-1.5 bg-sage hover:bg-sageDark text-white px-4 py-2 rounded-full text-xs sm:text-sm font-medium shadow-sm transition-colors"
       >
-        <span>Share Link</span>
+        <span>Copy Guest Link (?mode=guest)</span>
       </button>
     </div>
   </header>
@@ -398,26 +398,27 @@
 
         <div class="md:col-span-3">
           <label for="sync-api-key" class="block text-xs font-semibold text-stone-700 mb-1">
-            API / Access Key (Optional)
+            API / Access Key
           </label>
           <input
             id="sync-api-key"
             type="password"
-            placeholder="X-Access-Key or X-Master-Key"
+            placeholder="Paste JSONBin key"
             class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage"
           />
         </div>
 
         <div class="md:col-span-2">
           <label for="sync-header-name" class="block text-xs font-semibold text-stone-700 mb-1">
-            Key Header
+            Key Type
           </label>
-          <input
+          <select
             id="sync-header-name"
-            type="text"
-            placeholder="X-Access-Key"
-            class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage"
-          />
+            class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sage"
+          >
+            <option value="X-Access-Key">X-Access-Key</option>
+            <option value="X-Master-Key">X-Master-Key</option>
+          </select>
         </div>
 
         <div class="md:col-span-2">
@@ -463,36 +464,11 @@
       </form>
     </section>
 
-    <!-- 4. REGISTRY ITEMS GRID (NO CATEGORIES, NO STORE FIELD, NO GROUP AMOUNT TICKER) -->
+    <!-- 4. REGISTRY ITEMS GRID (CLEAN MINIMALIST CARDS, NO CATEGORIES OR EXTERNAL STORE BRANDING) -->
     <section aria-label="Baby Registry Items" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-serif text-2xl font-bold text-stone-900">Wishlist Items</h2>
-        <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-stone-200/80">
-          <button
-            type="button"
-            id="filter-all"
-            onclick="setItemFilter('all')"
-            class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-          >
-            All
-          </button>
-          <button
-            type="button"
-            id="filter-available"
-            onclick="setItemFilter('available')"
-            class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-          >
-            Available
-          </button>
-          <button
-            type="button"
-            id="filter-group"
-            onclick="setItemFilter('group')"
-            class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-          >
-            Group Chip-In
-          </button>
-        </div>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-stone-900">Wishlist Items</h2>
+        <span id="guest-sync-badge" class="text-xs text-stone-500 font-medium"></span>
       </div>
 
       <div id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -579,6 +555,18 @@
               class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-sage"
             />
           </div>
+        </div>
+
+        <div>
+          <label for="item-image" class="block text-xs font-semibold text-stone-700 mb-1">
+            Image URL (Optional)
+          </label>
+          <input
+            id="item-image"
+            type="url"
+            placeholder="https://example.com/photo.jpg"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-sage"
+          />
         </div>
 
         <div>
@@ -982,16 +970,24 @@
   <!-- APPLICATION LOGIC & LIVE SYNC ENGINE                                  -->
   <!-- ===================================================================== -->
   <script>
+    // =====================================================================
+    // PRE-CONFIGURED CLOUD ENDPOINT & KEY (BAKED IN FOR INCOGNITO & GUESTS)
+    // =====================================================================
+    const DEFAULT_ENDPOINT = "https://api.jsonbin.io/v3/b/6b111caf75de94618d3f9f50";
+    // PASTE YOUR SCOPED JSONBIN ACCESS KEY HERE (with Bins: Read + Update permissions)
+    const DEFAULT_API_KEY = "";
+    const DEFAULT_KEY_HEADER = "X-Access-Key"; // Use "X-Access-Key" or "X-Master-Key"
+
     // Storage keys for local persistence
     const STORAGE_KEYS = {
-      STATE: "little_arrival_registry_state_v2",
-      SYNC: "little_arrival_sync_config_v2",
-      PIN_UNLOCKED: "little_arrival_pin_unlocked_v2"
+      STATE: "little_arrival_registry_state_v3",
+      SYNC: "little_arrival_sync_config_v3",
+      PIN_UNLOCKED: "little_arrival_pin_unlocked_v3"
     };
 
-    // Default registry state (no categories, no store field, no group amount ticker)
+    // Default registry state (no categories, no external store branding, no group amount ticker)
     const DEFAULT_STATE = {
-      updatedAt: Date.now(),
+      updatedAt: 0,
       settings: {
         brandTitle: "Little Arrival",
         babyTitle: "Baby's Arrival Registry",
@@ -1019,6 +1015,7 @@
           name: "Compact Baby Stroller & Infant Car Seat",
           price: 1399,
           url: "https://example.com/stroller",
+          imageUrl: "",
           notes: "Neutral olive or warm grey, suitable from newborn.",
           isGroupBuy: true,
           contributions: [
@@ -1038,6 +1035,7 @@
           name: "Steam Sterilizer & Bottle Dryer",
           price: 329,
           url: "https://example.com/sterilizer",
+          imageUrl: "",
           notes: "Compact countertop model for daily bottles.",
           isGroupBuy: false,
           contributions: [],
@@ -1049,6 +1047,7 @@
           name: "Organic Cotton Zip Rompers (Set of 3)",
           price: 115,
           url: "",
+          imageUrl: "",
           notes: "Size 0–3 months, two-way zipper preferred.",
           isGroupBuy: false,
           contributions: [],
@@ -1059,9 +1058,9 @@
     };
 
     const DEFAULT_SYNC = {
-      endpointUrl: "",
-      apiKey: "",
-      headerName: "X-Access-Key",
+      endpointUrl: DEFAULT_ENDPOINT,
+      apiKey: DEFAULT_API_KEY,
+      headerName: DEFAULT_KEY_HEADER,
       pin: "",
       autoPush: true
     };
@@ -1070,19 +1069,18 @@
     let registryState = loadStateFromLocal();
     let syncConfig = loadSyncFromLocal();
     let currentMode = getInitialMode();
-    let currentFilter = "all";
     let pollTimerId = null;
     let isSyncing = false;
+    let lastSyncMessage = "Ready";
 
-    // Determine initial view mode from ?mode=guest
+    // Detect initial view mode from ?mode=guest query parameter
     function getInitialMode() {
       try {
         const params = new URLSearchParams(window.location.search);
-        if (params.get("mode") === "guest") return "guest";
-      } catch (err) {
-        console.warn("URL query parse fallback:", err);
+        return params.get("mode") === "guest" ? "guest" : "organizer";
+      } catch (e) {
+        return "organizer";
       }
-      return "organizer";
     }
 
     // Load registry state from localStorage with safe fallback
@@ -1108,16 +1106,23 @@
         registryState.updatedAt = Date.now();
         localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(registryState));
       } catch (err) {
-        console.error("Failed to write state to localStorage:", err);
+        console.error("Failed to save state to localStorage:", err);
       }
     }
 
-    // Load sync config from localStorage
+    // Load sync config from localStorage, automatically falling back to baked-in defaults
     function loadSyncFromLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SYNC);
         if (!raw) return { ...DEFAULT_SYNC };
-        return { ...DEFAULT_SYNC, ...JSON.parse(raw) };
+        const parsed = JSON.parse(raw);
+        return {
+          endpointUrl: (parsed.endpointUrl || "").trim() || DEFAULT_ENDPOINT,
+          apiKey: (parsed.apiKey || "").trim() || DEFAULT_API_KEY,
+          headerName: (parsed.headerName || "").trim() || DEFAULT_KEY_HEADER,
+          pin: (parsed.pin || "").trim(),
+          autoPush: parsed.autoPush !== undefined ? Boolean(parsed.autoPush) : true
+        };
       } catch (err) {
         console.error("Failed to read sync config:", err);
         return { ...DEFAULT_SYNC };
@@ -1225,23 +1230,32 @@
     // =====================================================================
     // LIVE SHARED JSON ENDPOINT SYNC (PULL, PUSH, POLL)
     // =====================================================================
+    function getActiveEndpoint() {
+      return (syncConfig.endpointUrl || DEFAULT_ENDPOINT || "").trim();
+    }
+
+    function getActiveApiKey() {
+      return (syncConfig.apiKey || DEFAULT_API_KEY || "").trim();
+    }
+
+    function getActiveHeaderName() {
+      const raw = (syncConfig.headerName || DEFAULT_KEY_HEADER || "X-Access-Key").trim();
+      return raw === "X-Master-Key" ? "X-Master-Key" : "X-Access-Key";
+    }
+
     function buildRequestHeaders(includeJson = false) {
       const headers = {};
       if (includeJson) {
         headers["Content-Type"] = "application/json";
       }
-      if (syncConfig.apiKey) {
-        const headerName = (syncConfig.headerName || "X-Access-Key").trim();
-        if (headerName.toLowerCase() === "authorization" && !syncConfig.apiKey.startsWith("Bearer ")) {
-          headers[headerName] = `Bearer ${syncConfig.apiKey}`;
-        } else {
-          headers[headerName] = syncConfig.apiKey;
-        }
+      const key = getActiveApiKey();
+      if (key) {
+        headers[getActiveHeaderName()] = key;
       }
       return headers;
     }
 
-    // Extract payload whether endpoint wraps data in { record: ... } or returns raw JSON
+    // Extract payload whether JSONBin v3 wraps data in { record: ... } or returns raw JSON
     function unwrapRemotePayload(json) {
       if (!json || typeof json !== "object") return null;
       if (json.record && typeof json.record === "object" && (json.record.settings || json.record.items)) {
@@ -1256,17 +1270,37 @@
       return null;
     }
 
+    function formatSyncHttpError(status) {
+      if (status === 401 || status === 403) {
+        return `HTTP ${status}: Check API Key & Key Type (X-Access-Key vs X-Master-Key) and ensure the key has Read + Update permissions.`;
+      }
+      return `HTTP ${status}`;
+    }
+
     async function pullFromSharedEndpoint(notifyUser = false) {
-      if (!syncConfig.endpointUrl || isSyncing) return;
+      const endpoint = getActiveEndpoint();
+      const apiKey = getActiveApiKey();
+      if (!endpoint || isSyncing) return;
+
+      // Avoid unauthenticated 401 console errors on background load when no API key is configured yet
+      if (!apiKey && !notifyUser) {
+        lastSyncMessage = "Local mode (add API key for cloud sync)";
+        updateSyncStatusUI();
+        return;
+      }
+
       isSyncing = true;
+      lastSyncMessage = "Syncing with cloud...";
+      updateSyncStatusUI();
+
       try {
-        const res = await fetch(syncConfig.endpointUrl, {
+        const res = await fetch(endpoint, {
           method: "GET",
           headers: buildRequestHeaders(false),
           cache: "no-store"
         });
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(formatSyncHttpError(res.status));
         }
         const rawJson = await res.json();
         const remote = unwrapRemotePayload(rawJson);
@@ -1281,12 +1315,16 @@
             };
             saveStateToLocal();
             renderAll();
-            if (notifyUser) showToast("Pulled latest registry updates.");
           }
         }
+        lastSyncMessage = "Synced with cloud";
+        if (notifyUser) showToast("Synced with cloud.");
       } catch (err) {
-        console.error("Pull error:", err);
-        if (notifyUser) showToast(`Sync pull failed: ${err.message}`, true);
+        lastSyncMessage = `Sync issue: ${err.message}`;
+        if (notifyUser) {
+          console.error("Pull error:", err);
+          showToast(err.message, true);
+        }
       } finally {
         isSyncing = false;
         updateSyncStatusUI();
@@ -1294,30 +1332,81 @@
     }
 
     async function pushToSharedEndpoint(notifyUser = false) {
-      if (!syncConfig.endpointUrl) {
+      const endpoint = getActiveEndpoint();
+      const apiKey = getActiveApiKey();
+      if (!endpoint) {
         if (notifyUser) showToast("Saved locally. Add a Shared JSON URL to sync across devices.");
+        return;
+      }
+      if (!apiKey && !notifyUser) {
+        lastSyncMessage = "Saved locally (add API key to push)";
+        updateSyncStatusUI();
         return;
       }
       if (isSyncing) return;
       isSyncing = true;
+      lastSyncMessage = "Saving to cloud...";
+      updateSyncStatusUI();
+
       try {
         const payload = {
           updatedAt: registryState.updatedAt || Date.now(),
           settings: registryState.settings,
           items: registryState.items
         };
-        const res = await fetch(syncConfig.endpointUrl, {
+        const res = await fetch(endpoint, {
           method: "PUT",
           headers: buildRequestHeaders(true),
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error(formatSyncHttpError(res.status));
         }
-        if (notifyUser) showToast("Saved & pushed changes to shared endpoint.");
+        lastSyncMessage = "Synced with cloud";
+        if (notifyUser) showToast("Saved & pushed changes to cloud.");
+      } catch (err) {
+        lastSyncMessage = `Save issue: ${err.message}`;
+        if (notifyUser) {
+          console.error("Push error:", err);
+          showToast(err.message, true);
+        }
+      } finally {
+        isSyncing = false;
+        updateSyncStatusUI();
+      }
+    }
+
+    async function pushToSharedEndpoint(notifyUser = false) {
+      const endpoint = getActiveEndpoint();
+      if (!endpoint) {
+        if (notifyUser) showToast("Saved locally. Add a Shared JSON URL to sync across devices.");
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      lastSyncMessage = "Saving to cloud...";
+      updateSyncStatusUI();
+
+      try {
+        const payload = {
+          updatedAt: registryState.updatedAt || Date.now(),
+          settings: registryState.settings,
+          items: registryState.items
+        };
+        const res = await fetch(endpoint, {
+          method: "PUT",
+          headers: buildRequestHeaders(true),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          throw new Error(formatSyncHttpError(res.status));
+        }
+        lastSyncMessage = "Synced with cloud";
+        if (notifyUser) showToast("Saved & pushed changes to cloud.");
       } catch (err) {
         console.error("Push error:", err);
-        if (notifyUser) showToast(`Sync push failed: ${err.message}`, true);
+        lastSyncMessage = `Save issue: ${err.message}`;
+        if (notifyUser) showToast(err.message, true);
       } finally {
         isSyncing = false;
         updateSyncStatusUI();
@@ -1327,7 +1416,7 @@
     function persistAndSync(forcePush = false) {
       saveStateToLocal();
       renderAll();
-      if (syncConfig.endpointUrl && (syncConfig.autoPush || forcePush)) {
+      if (getActiveEndpoint() && (syncConfig.autoPush || forcePush)) {
         pushToSharedEndpoint(false);
       }
     }
@@ -1335,16 +1424,16 @@
     function saveSyncSettings(e) {
       e.preventDefault();
       syncConfig = {
-        endpointUrl: document.getElementById("sync-endpoint-url").value.trim(),
-        apiKey: document.getElementById("sync-api-key").value.trim(),
-        headerName: document.getElementById("sync-header-name").value.trim() || "X-Access-Key",
+        endpointUrl: document.getElementById("sync-endpoint-url").value.trim() || DEFAULT_ENDPOINT,
+        apiKey: document.getElementById("sync-api-key").value.trim() || DEFAULT_API_KEY,
+        headerName: document.getElementById("sync-header-name").value || DEFAULT_KEY_HEADER,
         pin: document.getElementById("sync-pin-input").value.trim(),
         autoPush: document.getElementById("sync-auto-push").checked
       };
       saveSyncToLocal();
       setupPolling();
       updateSyncStatusUI();
-      if (syncConfig.endpointUrl) {
+      if (getActiveEndpoint()) {
         pushToSharedEndpoint(true);
       } else {
         showToast("Sync settings saved (localStorage active).");
@@ -1357,7 +1446,7 @@
       populateSyncForm();
       setupPolling();
       updateSyncStatusUI();
-      showToast("Cleared shared endpoint config; using localStorage.");
+      showToast("Reset to default baked-in endpoint settings.");
     }
 
     function setupPolling() {
@@ -1365,7 +1454,7 @@
         clearInterval(pollTimerId);
         pollTimerId = null;
       }
-      if (syncConfig.endpointUrl) {
+      if (getActiveEndpoint()) {
         pollTimerId = setInterval(() => {
           pullFromSharedEndpoint(false);
         }, 15000);
@@ -1373,20 +1462,24 @@
     }
 
     function populateSyncForm() {
-      document.getElementById("sync-endpoint-url").value = syncConfig.endpointUrl || "";
-      document.getElementById("sync-api-key").value = syncConfig.apiKey || "";
-      document.getElementById("sync-header-name").value = syncConfig.headerName || "X-Access-Key";
+      document.getElementById("sync-endpoint-url").value = getActiveEndpoint();
+      document.getElementById("sync-api-key").value = getActiveApiKey();
+      document.getElementById("sync-header-name").value = getActiveHeaderName();
       document.getElementById("sync-pin-input").value = syncConfig.pin || "";
       document.getElementById("sync-auto-push").checked = Boolean(syncConfig.autoPush);
     }
 
     function updateSyncStatusUI() {
       const statusEl = document.getElementById("sync-status-pill");
+      const guestBadge = document.getElementById("guest-sync-badge");
       const pinBadge = document.getElementById("pin-lock-badge");
       if (statusEl) {
-        statusEl.textContent = syncConfig.endpointUrl
-          ? `Shared endpoint connected (${syncConfig.autoPush ? "Auto-push ON" : "Manual push"})`
-          : "Local browser storage active (add endpoint for live cross-device sync)";
+        statusEl.textContent = getActiveEndpoint()
+          ? `${lastSyncMessage} (${syncConfig.autoPush ? "Auto-push ON" : "Manual push"})`
+          : "Local browser storage active";
+      }
+      if (guestBadge) {
+        guestBadge.textContent = getActiveEndpoint() ? lastSyncMessage : "";
       }
       if (pinBadge) {
         if (!syncConfig.pin) {
@@ -1398,7 +1491,7 @@
     }
 
     // =====================================================================
-    // MODE & FILTER CONTROLS
+    // MODE CONTROLS
     // =====================================================================
     function switchMode(newMode) {
       currentMode = newMode === "guest" ? "guest" : "organizer";
@@ -1509,6 +1602,7 @@
         document.getElementById("item-name").value = found.name || "";
         document.getElementById("item-price").value = found.price || "";
         document.getElementById("item-url").value = found.url || "";
+        document.getElementById("item-image").value = found.imageUrl || "";
         document.getElementById("item-notes").value = found.notes || "";
         document.getElementById("item-group-buy").checked = Boolean(found.isGroupBuy);
       } else {
@@ -1527,6 +1621,7 @@
       const name = document.getElementById("item-name").value.trim();
       const price = Math.max(0, Number(document.getElementById("item-price").value) || 0);
       const url = document.getElementById("item-url").value.trim();
+      const imageUrl = document.getElementById("item-image").value.trim();
       const notes = document.getElementById("item-notes").value.trim();
       const isGroupBuy = document.getElementById("item-group-buy").checked;
 
@@ -1540,6 +1635,7 @@
             name,
             price,
             url,
+            imageUrl,
             notes,
             isGroupBuy
           };
@@ -1551,6 +1647,7 @@
           name,
           price,
           url,
+          imageUrl,
           notes,
           isGroupBuy,
           contributions: [],
@@ -1840,17 +1937,6 @@
         el.classList.toggle("inline-editable", isOrganizer);
       });
 
-      // Filter button styling
-      ["all", "available", "group"].forEach((f) => {
-        const btn = document.getElementById(`filter-${f}`);
-        if (!btn) return;
-        btn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-          currentFilter === f
-            ? "bg-stone-900 text-white"
-            : "text-stone-600 hover:text-stone-900"
-        }`;
-      });
-
       updateSyncStatusUI();
       renderItemsGrid();
     }
@@ -1860,15 +1946,9 @@
       if (!grid) return;
 
       const isOrganizer = currentMode === "organizer";
-      const filtered = (registryState.items || []).filter((item) => {
-        if (currentFilter === "group") return Boolean(item.isGroupBuy);
-        if (currentFilter === "available") {
-          return Boolean(item.isGroupBuy) || !item.reservedBy;
-        }
-        return true;
-      });
+      const items = registryState.items || [];
 
-      if (filtered.length === 0) {
+      if (items.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white border border-stone-200/90 rounded-3xl p-10 text-center">
             <p class="font-serif text-lg font-semibold text-stone-800 mb-1">No items to show</p>
@@ -1880,7 +1960,7 @@
         return;
       }
 
-      grid.innerHTML = filtered
+      grid.innerHTML = items
         .map((item) => {
           const isGroup = Boolean(item.isGroupBuy);
           const claim = !isGroup && item.reservedBy ? item.reservedBy : null;
@@ -2011,8 +2091,22 @@
                 rel="noopener noreferrer"
                 class="w-full py-2 px-4 rounded-xl text-xs font-medium bg-stone-100 hover:bg-stone-200/80 text-stone-800 text-center block transition-colors"
               >
-                View Item Link ↗
+                View Item ↗
               </a>
+            `
+            : "";
+
+          const imageHtml = item.imageUrl
+            ? `
+              <div class="mb-3.5 rounded-2xl overflow-hidden bg-cream border border-stone-200/70 aspect-[16/10]">
+                <img
+                  src="${escapeHtml(item.imageUrl)}"
+                  alt="${escapeHtml(item.name)}"
+                  loading="lazy"
+                  onerror="this.parentElement.style.display='none'"
+                  class="w-full h-full object-cover"
+                />
+              </div>
             `
             : "";
 
@@ -2061,7 +2155,9 @@
                   ${organizerControlsHtml}
                 </div>
 
-                <h3 class="font-serif text-lg font-bold text-stone-900 leading-snug mb-1">
+                ${imageHtml}
+
+                <h3 class="font-serif text-xl font-bold text-stone-900 leading-snug mb-1">
                   ${escapeHtml(item.name)}
                 </h3>
 
@@ -2094,7 +2190,7 @@
       populateSyncForm();
       renderAll();
       setupPolling();
-      if (syncConfig.endpointUrl) {
+      if (getActiveEndpoint()) {
         pullFromSharedEndpoint(false);
       }
     });
