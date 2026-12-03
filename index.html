@@ -775,6 +775,28 @@
     const localSnapshot = loadLocalState();
     const initialData = hashSnapshot || localSnapshot;
 
+    function inferGithubRepoFromLocation() {
+      try {
+        const host = window.location.hostname || "";
+        const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
+        // Detect GitHub Pages URLs like https://<owner>.github.io/<repo>/
+        if (host.endsWith(".github.io")) {
+          const owner = host.replace(".github.io", "");
+          const repo = pathParts[0] || "";
+          if (owner && repo) {
+            return {
+              owner,
+              repo,
+              branch: "main",
+              path: "registry-data.json",
+              token: ""
+            };
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
     function getSavedGithubConfig() {
       try {
         const saved = localStorage.getItem(GITHUB_SYNC_KEY);
@@ -795,7 +817,7 @@
           };
         }
       } catch (e) {}
-      return null;
+      return inferGithubRepoFromLocation();
     }
 
     // App State
@@ -1438,24 +1460,18 @@
     window.openShareModal = function () {
       const url = new URL(window.location.origin + window.location.pathname);
       url.searchParams.set("mode", "guest");
-      const hasGithub = Boolean(state.githubConfig?.owner && state.githubConfig?.repo);
-      if (hasGithub) {
-        url.searchParams.set("gh_owner", state.githubConfig.owner);
-        url.searchParams.set("gh_repo", state.githubConfig.repo);
-        if (state.githubConfig.branch && state.githubConfig.branch !== "main") {
-          url.searchParams.set("gh_branch", state.githubConfig.branch);
+      const gh = state.githubConfig || inferGithubRepoFromLocation();
+      if (gh && gh.owner && gh.repo) {
+        url.searchParams.set("gh_owner", gh.owner);
+        url.searchParams.set("gh_repo", gh.repo);
+        if (gh.branch && gh.branch !== "main") {
+          url.searchParams.set("gh_branch", gh.branch);
         }
-        if (state.githubConfig.path && state.githubConfig.path !== "registry-data.json") {
-          url.searchParams.set("gh_path", state.githubConfig.path);
+        if (gh.path && gh.path !== "registry-data.json") {
+          url.searchParams.set("gh_path", gh.path);
         }
-        url.hash = "";
-      } else {
-        const encoded = encodeSnapshot({
-          settings: state.settings,
-          items: state.items
-        });
-        url.hash = encoded ? "data=" + encoded : "";
       }
+      url.hash = "";
       document.getElementById("share-url-input").value = url.toString();
       document.getElementById("modal-share").classList.remove("hidden");
     };
