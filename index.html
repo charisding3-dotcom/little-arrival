@@ -1434,11 +1434,12 @@
       showToast("Recipient name copied!");
     };
 
-    // Share Modal (includes GitHub live params when configured + encoded snapshot fallback)
+    // Share Modal (short link when GitHub live sync is configured; encoded snapshot fallback otherwise)
     window.openShareModal = function () {
-      const url = new URL(window.location.href);
+      const url = new URL(window.location.origin + window.location.pathname);
       url.searchParams.set("mode", "guest");
-      if (state.githubConfig?.owner && state.githubConfig?.repo) {
+      const hasGithub = Boolean(state.githubConfig?.owner && state.githubConfig?.repo);
+      if (hasGithub) {
         url.searchParams.set("gh_owner", state.githubConfig.owner);
         url.searchParams.set("gh_repo", state.githubConfig.repo);
         if (state.githubConfig.branch && state.githubConfig.branch !== "main") {
@@ -1447,12 +1448,14 @@
         if (state.githubConfig.path && state.githubConfig.path !== "registry-data.json") {
           url.searchParams.set("gh_path", state.githubConfig.path);
         }
+        url.hash = "";
+      } else {
+        const encoded = encodeSnapshot({
+          settings: state.settings,
+          items: state.items
+        });
+        url.hash = encoded ? "data=" + encoded : "";
       }
-      const encoded = encodeSnapshot({
-        settings: state.settings,
-        items: state.items
-      });
-      url.hash = encoded ? "data=" + encoded : "";
       document.getElementById("share-url-input").value = url.toString();
       document.getElementById("modal-share").classList.remove("hidden");
     };
