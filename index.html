@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Little Arrival — Baby Registry</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #292524;
+    }
+    .editable-hover:hover {
+      outline: 1.5px dashed #5B7B6A;
+      outline-offset: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FAF8F5] text-stone-800 font-sans selection:bg-[#D98A6C]/25">
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-stone-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-stone-700 max-w-sm">
+    <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
+    <span id="toast-message" class="text-sm font-medium leading-snug"></span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#5B7B6A] text-white flex items-center justify-center shadow-sm">
+          <!-- Baby Icon SVG -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h.01M15 12h.01M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>
+          </svg>
+        </div>
+        <div>
+          <span id="nav-brand-title" onclick="editInlineField('brandTitle', 'Header Brand Title')" class="font-serif font-semibold text-base sm:text-lg tracking-tight text-stone-900 block leading-none">
+            Little Arrival
+          </span>
+          <span id="nav-due-subtitle" onclick="editInlineField('dueDateLabel', 'Header Subtitle / Arrival Month')" class="text-[11px] text-stone-500 font-medium inline-block mt-0.5">
+            Early January 2027
+          </span>
+        </div>
+      </div>
+
+      <!-- Mode Toggle Pill -->
+      <div class="flex items-center bg-stone-200/75 p-1 rounded-full border border-stone-300/60">
+        <button id="btn-mode-organizer" onclick="setMode('organizer')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-white text-stone-900 shadow-sm">
+          <span>✎ Organizer</span>
+        </button>
+        <button id="btn-mode-guest" onclick="setMode('guest')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-stone-600 hover:text-stone-900">
+          <span>👁 Family & Friends</span>
+        </button>
+      </div>
+
+      <!-- Share Button -->
+      <button onclick="openShareModal()" class="flex items-center gap-1.5 bg-[#5B7B6A] hover:bg-[#4A6758] text-white px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium shadow-sm transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        <span>Share</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- HERO BANNER (Every text portion is directly editable in Organizer Mode!) -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F3EFE8] via-[#FAF6F0] to-[#EFE6DC] border border-stone-200/90 p-6 sm:p-9 mb-6 shadow-sm">
+      <div class="relative z-10 max-w-3xl">
+        <div class="inline-flex flex-wrap items-center gap-2 mb-3">
+          <span id="hero-due-badge" onclick="editInlineField('dueDateLabel', 'Arrival Month / Label')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#5B7B6A]/15 text-[#3F594B]">
+            📅 Early January 2027
+          </span>
+          <span id="hero-countdown-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#D98A6C]/15 text-[#A85B3E]">
+            ✨ Countdown active
+          </span>
+        </div>
+
+        <!-- Editable Title -->
+        <h1 id="hero-title" onclick="editInlineField('babyTitle', 'Registry Title')" class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 tracking-tight mb-2">
+          Baby's Arrival Registry
+        </h1>
+
+        <!-- Editable Parents Name -->
+        <p id="hero-parents" onclick="editInlineField('motherName', 'Parents-to-be Names')" class="text-sm sm:text-base font-medium text-[#5B7B6A] mb-3">
+          Parents-to-be: Baby's Parents
+        </p>
+
+        <!-- Editable Welcome Message -->
+        <p id="hero-welcome" onclick="editInlineField('welcomeNote', 'Welcome Message')" class="text-stone-600 text-sm sm:text-base leading-relaxed mb-4">
+          We are counting down the days until our little bundle of joy arrives in early January! Your love and prayers mean the world to us. If you'd like to bless baby with a gift, we've curated items we truly need—or you can chip in towards big-ticket essentials below.
+        </p>
+
+        <!-- Editable Delivery Address -->
+        <div id="hero-delivery-box" onclick="editInlineField('deliveryNote', 'Delivery Address & Phone Note')" class="inline-flex items-start gap-2 bg-white/85 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-stone-700">
+          <span class="text-[#D98A6C] shrink-0">📍</span>
+          <span id="hero-delivery-text">Delivery Address: Click to add delivery address & contact number</span>
+        </div>
+
+        <p id="organizer-hint-text" class="mt-3 text-[11px] text-stone-400">
+          💡 Tip: Click directly on any header, banner, or footer text to edit it anytime.
+        </p>
+      </div>
+    </section>
+
+    <!-- ORGANIZER QUICK ACTION BAR -->
+    <div id="organizer-toolbar" class="mb-6 bg-white border border-stone-200/90 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#EE4D2D]/10 text-[#EE4D2D] flex items-center justify-center shrink-0 font-bold text-sm">
+          S
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold text-stone-900">
+            Quick Add from Shopee & Stores
+          </h3>
+          <p class="text-xs text-stone-500">
+            Paste a Shopee link or type the item name. Click any item's Edit button to update details.
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-800 px-3.5 py-2 rounded-xl transition-colors">
+          <span>💳 Edit DuitNow / Bank Info</span>
+        </button>
+        <button onclick="openItemModal(null)" class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-[#EE4D2D] hover:bg-[#D73211] text-white px-4 py-2 rounded-xl shadow-sm transition-colors">
+          <span>+ Add Shopee / Gift Item</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SIMPLIFIED FILTER BAR (No Category Tabs, No Happikiddo/Mothercare) -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1.5" id="store-filter-pills">
+        <span class="text-xs text-stone-400 font-medium mr-1">Store:</span>
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-stone-200/80" id="status-filter-pills">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ITEMS GRID -->
+    <div id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div id="empty-state" class="hidden bg-white border border-stone-200/90 rounded-3xl p-10 text-center max-w-lg mx-auto my-8">
+      <div class="w-14 h-14 rounded-2xl bg-[#FAF8F5] border border-stone-200 flex items-center justify-center mx-auto mb-4 text-2xl">
+        🎁
+      </div>
+      <h3 class="font-serif text-xl font-semibold text-stone-900 mb-2">
+        No items found
+      </h3>
+      <p class="text-sm text-stone-500 mb-5">
+        Add items from Shopee, Lazada, or local stores—or reset your filter view.
+      </p>
+      <button onclick="resetFilters()" class="inline-flex items-center gap-2 bg-stone-900 text-white text-sm font-medium px-5 py-2.5 rounded-xl">
+        Show All Items
+      </button>
+    </div>
+
+  <!-- FOOTER (Directly editable in Organizer Mode!) -->
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 py-10 mt-8 border-t border-stone-200/80 text-center text-xs text-stone-400 flex flex-col items-center gap-1.5">
+    <p id="footer-text" onclick="editInlineField('footerPrimary', 'Footer Main Line')" class="text-stone-500 font-medium inline-block">
+      Made with 💛 for Baby's Arrival
+    </p>
+    <p id="footer-subtext" onclick="editInlineField('footerSecondary', 'Footer Subtext')" class="inline-block">
+      Prices in Malaysian Ringgit (MYR) • Click any text to customize
+    </p>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: INLINE TEXT EDITOR MODAL                                      -->
+  <!-- ====================================================================== -->
+  <div id="modal-inline-edit" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="inline-edit-label" class="font-serif text-xl font-bold text-stone-900">Edit Text</h3>
+        <button onclick="closeModal('modal-inline-edit')" class="p-1.5 rounded-full text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <textarea id="inline-edit-input" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A] mb-4"></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-inline-edit')" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+        <button onclick="saveInlineField()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white">Save Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: ADD / EDIT REGISTRY ITEM MODAL                                -->
+  <!-- ====================================================================== -->
+  <div id="modal-item-form" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-auto">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 id="item-modal-heading" class="font-serif text-xl sm:text-2xl font-bold text-stone-900">
+            Add Shopee / Gift Item
+          </h2>
+          <p class="text-xs text-stone-500 mt-0.5">
+            Paste a Shopee link or fill in the item name & details directly.
+          </p>
+        </div>
+        <button onclick="closeModal('modal-item-form')" class="p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100">✕</button>
+      </div>
+
+      <form onsubmit="handleItemFormSubmit(event)" class="space-y-4">
+        <input type="hidden" id="item-id" />
+
+        <!-- Shopee / Store Link -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">
+            Shopee / Store Link (Optional)
+          </label>
+          <input type="url" id="item-url" oninput="onItemUrlInput(this.value)" placeholder="https://shopee.com.my/product/..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#EE4D2D]" />
+          <p id="url-detect-hint" class="hidden text-[11px] text-[#5B7B6A] font-medium mt-1">
+            ✨ Auto-detected store!
+          </p>
+        </div>
+
+        <!-- Item Name -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">
+            Item Name *
+          </label>
+          <input type="text" id="item-name" required placeholder="e.g., Spectra S1 Plus Double Electric Breast Pump" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A]" />
+        </div>
+
+        <!-- Price & Store -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">
+              Estimated Price (RM) *
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-2.5 text-sm font-semibold text-stone-400">RM</span>
+              <input type="number" id="item-price" required min="1" step="any" placeholder="120" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">
+              Store / Platform
+            </label>
+            <select id="item-store" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B7B6A]">
+              <option value="Shopee">Shopee</option>
+              <option value="Lazada">Lazada</option>
+              <option value="TikTok Shop">TikTok Shop</option>
+              <option value="Local Store">Local Store</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Notes / Variant -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">
+            Color, Size, or Helpful Notes
+          </label>
+          <textarea id="item-notes" rows="2" placeholder="e.g., Size 0-3M, Sage Green color, or Preferred/Mall seller..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A]"></textarea>
+        </div>
+
+        <!-- Must Have Toggle -->
+        <label class="cursor-pointer rounded-2xl p-3.5 border border-stone-200 bg-stone-50 hover:border-stone-300 flex items-start gap-3">
+          <input type="checkbox" id="item-must-have" class="mt-1 rounded text-amber-600" />
+          <div>
+            <span class="text-sm font-semibold text-stone-900 block">Highlight as "Must Have"</span>
+            <span class="text-xs text-stone-600">Adds a badge so family & friends know this is a top priority.</span>
+          </div>
+        </label>
+
+        <!-- Group Buy Toggle -->
+        <label class="cursor-pointer rounded-2xl p-3.5 border border-stone-200 bg-stone-50 hover:border-stone-300 flex items-start gap-3">
+          <input type="checkbox" id="item-group-buy" class="mt-1 rounded text-[#D98A6C]" />
+          <div>
+            <span class="text-sm font-semibold text-stone-900 block">Enable Group Buy / Chip-In Pool</span>
+            <span class="text-xs text-stone-600">Allows multiple people to chip in via DuitNow / Bank Transfer for bigger items.</span>
+          </div>
+        </label>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('modal-item-form')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white shadow-sm">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 3: SETTINGS & DUITNOW DETAILS MODAL                              -->
+  <!-- ====================================================================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-auto">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Edit Registry & DuitNow Info</h2>
+          <p class="text-xs text-stone-500 mt-0.5">All fields below can also be edited directly on the page.</p>
+        </div>
+        <button onclick="closeModal('modal-settings')" class="p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100">✕</button>
+      </div>
+
+      <form onsubmit="handleSettingsSubmit(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Header Brand Title</label>
+            <input type="text" id="set-brandTitle" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Registry Hero Title</label>
+            <input type="text" id="set-babyTitle" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Parents-to-be Names</label>
+            <input type="text" id="set-motherName" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Arrival Label</label>
+            <input type="text" id="set-dueDateLabel" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Estimated Due Date</label>
+            <input type="date" id="set-dueDateISO" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Footer Text</label>
+            <input type="text" id="set-footerPrimary" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Welcome Note</label>
+          <textarea id="set-welcomeNote" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Delivery Address & Phone</label>
+          <input type="text" id="set-deliveryNote" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
+        </div>
+
+        <div class="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4 space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#5B7B6A]">💳 Group Buy Transfer Details (Malaysia)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Bank Name</label>
+              <input type="text" id="set-bankName" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Account Number</label>
+              <input type="text" id="set-accountNumber" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Account Holder</label>
+              <input type="text" id="set-accountHolder" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">DuitNow ID / Phone</label>
+              <input type="text" id="set-duitNowId" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2.5">
+          <button type="button" onclick="closeModal('modal-settings')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white shadow-sm">Save Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 4: RESERVE STANDARD GIFT MODAL                                   -->
+  <!-- ====================================================================== -->
+  <div id="modal-reserve" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-xl font-bold text-stone-900">Reserve This Gift</h3>
+        <button onclick="closeModal('modal-reserve')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <div class="bg-[#FAF8F5] rounded-2xl p-3.5 border border-stone-200/80 mb-4">
+        <p class="text-xs text-stone-500 mb-0.5">You are reserving:</p>
+        <p id="reserve-item-name" class="font-semibold text-stone-900 text-sm"></p>
+        <p id="reserve-item-meta" class="text-xs font-semibold text-[#5B7B6A] mt-1"></p>
+      </div>
+      <form onsubmit="handleReserveSubmit(event)" class="space-y-4">
+        <input type="hidden" id="reserve-item-id" />
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Your Name(s) *</label>
+          <input type="text" id="reserve-guest-name" required placeholder="e.g., Auntie Linda & Uncle Chong" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Gift Note (Optional)</label>
+          <textarea id="reserve-guest-msg" rows="2" placeholder="e.g., Ordered on Shopee, sending to your house!" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2.5">
+          <button type="button" onclick="closeModal('modal-reserve')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#D98A6C] hover:bg-[#C67759] text-white">Confirm Reservation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 5: GROUP BUY CHIP-IN MODAL (DUITNOW / BANK TRANSFER)             -->
+  <!-- ====================================================================== -->
+  <div id="modal-chipin" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#D98A6C]">Group Buy Contribution</span>
+          <h3 id="chipin-item-name" class="font-serif text-xl font-bold text-stone-900 leading-snug"></h3>
+        </div>
+        <button onclick="closeModal('modal-chipin')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+
+      <!-- DuitNow / Bank Transfer Box -->
+      <div class="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4 mb-5 space-y-2 text-xs">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-bold text-stone-800">Step 1: Transfer via DuitNow / Online Banking</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-700">DuitNow Ready</span>
+        </div>
+        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-stone-200/80">
+          <div>
+            <span class="text-stone-400 block text-[10px]">Bank & Account No.</span>
+            <span id="chipin-bank-display" class="font-bold text-stone-900"></span>
+          </div>
+          <button type="button" onclick="copyBankAccount()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium">Copy</button>
+        </div>
+        <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-stone-200/80">
+          <div>
+            <span class="text-stone-400 block text-[10px]">DuitNow ID / Phone</span>
+            <span id="chipin-duitnow-display" class="font-bold text-stone-900"></span>
+          </div>
+          <button type="button" onclick="copyDuitNow()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium">Copy</button>
+        </div>
+        <p class="text-[11px] text-stone-500">Recipient: <strong id="chipin-holder-display" class="text-stone-700"></strong></p>
+      </div>
+
+      <!-- Step 2 Form -->
+      <form onsubmit="handleChipInSubmit(event)" class="space-y-4">
+        <input type="hidden" id="chipin-item-id" />
+        <p class="text-xs font-bold text-stone-800 -mb-2">Step 2: Log Your Contribution Below</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Your Name *</label>
+            <input type="text" id="chipin-guest-name" required placeholder="e.g., Cousin Hafiz" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Amount (RM) *</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-2.5 text-sm font-semibold text-stone-400">RM</span>
+              <input type="number" id="chipin-amount" required min="1" step="any" value="100" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-semibold" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="document.getElementById('chipin-amount').value=50" class="px-3 py-1 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700">RM 50</button>
+          <button type="button" onclick="document.getElementById('chipin-amount').value=100" class="px-3 py-1 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700">RM 100</button>
+          <button type="button" onclick="document.getElementById('chipin-amount').value=150" class="px-3 py-1 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700">RM 150</button>
+          <button type="button" onclick="document.getElementById('chipin-amount').value=200" class="px-3 py-1 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700">RM 200</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Transfer Method</label>
+          <select id="chipin-method" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+            <option value="DuitNow">DuitNow</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Cash / Angpao">Cash / Angpao</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Wish / Blessing for Baby (Optional)</label>
+          <textarea id="chipin-message" rows="2" placeholder="Write a warm note for the parents-to-be..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2.5">
+          <button type="button" onclick="closeModal('modal-chipin')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white shadow-sm">Log Contribution</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 6: SHARE LINK & WHATSAPP INVITE MODAL                            -->
+  <!-- ====================================================================== -->
+  <div id="modal-share" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-xl font-bold text-stone-900">Share Baby Registry</h3>
+        <button onclick="closeModal('modal-share')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <p class="text-sm text-stone-600 mb-4 leading-relaxed">
+        Share your Google Site link or send a ready-made WhatsApp message to family & friends!
+      </p>
+      <div class="flex items-center gap-2 bg-[#FAF8F5] border border-stone-200 p-2 rounded-2xl mb-4">
+        <input type="text" id="share-url-input" readonly class="w-full bg-transparent text-xs text-stone-600 px-2 focus:outline-none" />
+        <button onclick="copyShareUrl()" class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold shrink-0">Copy</button>
+      </div>
+      <button onclick="shareViaWhatsApp()" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white font-semibold text-sm shadow-sm mb-3">
+        <span>💬 Share via WhatsApp</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- APPLICATION JAVASCRIPT & FIREBASE REAL-TIME SYNC                       -->
+  <!-- ====================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Default Registry State
+    const DEFAULT_SETTINGS = {
+      brandTitle: "Little Arrival",
+      babyTitle: "Baby's Arrival Registry",
+      motherName: "Baby's Parents",
+      dueDateLabel: "Early January 2027",
+      dueDateISO: "2027-01-08",
+      welcomeNote: "We are counting down the days until our little bundle of joy arrives in early January! Your love and prayers mean the world to us. If you'd like to bless baby with a gift, we've curated items we truly need—or you can chip in towards big-ticket essentials below.",
+      deliveryNote: "Delivery Address: Click to add delivery address & contact number",
+      footerPrimary: "Made with 💛 for Baby's Arrival",
+      footerSecondary: "Prices in Malaysian Ringgit (MYR) • Thank you for celebrating with us",
+      bankName: "Maybank",
+      accountNumber: "1140 1234 5678",
+      accountHolder: "Account Holder Name",
+      duitNowId: "012-345 6789"
+    };
+
+    const INITIAL_SAMPLE_ITEMS = [
+      {
+        id: "sample_1",
+        name: "Spectra S1 Plus Hospital Grade Double Electric Breast Pump",
+        price: 899,
+        store: "Shopee",
+        url: "https://shopee.com.my/search?keyword=spectra%20s1%20plus",
+        notes: "Rechargeable battery version (Blue/White). Super helpful for late night feeds.",
+        isMustHave: true,
+        isGroupBuy: true,
+        contributions: [
+          { id: "c1", name: "Auntie Farah", amount: 200, method: "DuitNow", message: "For smooth breastfeeding journey dear!" }
+        ],
+        reservedBy: null,
+        createdAt: Date.now() - 400000
+      },
+      {
+        id: "sample_2",
+        name: "Haakaa Gen 3 Silicone Breast Pump & Milk Collector (160ml)",
+        price: 89,
+        store: "Shopee",
+        url: "https://shopee.com.my/search?keyword=haakaa%20gen%203",
+        notes: "With flower stopper & suction base. Prefer Preferred/Mall seller on Shopee.",
+        isMustHave: false,
+        isGroupBuy: false,
+        contributions: [],
+        reservedBy: null,
+        createdAt: Date.now() - 300000
+      },
+      {
+        id: "sample_3",
+        name: "Pigeon Rapid Steam Sterilizer & Dryer",
+        price: 329,
+        store: "Lazada",
+        url: "https://www.lazada.com.my/catalog/?q=pigeon+steam+sterilizer+dryer",
+        notes: "Fits up to 6 wide-neck bottles. Any neutral color is great.",
+        isMustHave: false,
+        isGroupBuy: false,
+        contributions: [],
+        reservedBy: { name: "Kakak Sara", message: "Bought this on LazMall for you!" },
+        createdAt: Date.now() - 200000
+      },
+      {
+        id: "sample_4",
+        name: "Newborn Organic Bamboo Zip Rompers (Set of 3)",
+        price: 115,
+        store: "Local Store",
+        url: "",
+        notes: "Size: 0-3 Months (2-way zip preferred!). Colors: Sage Green, Oatmeal, Cream.",
+        isMustHave: true,
+        isGroupBuy: false,
+        contributions: [],
+        reservedBy: null,
+        createdAt: Date.now() - 100000
+      }
+    ];
+
+    // App State
+    let state = {
+      mode: new URLSearchParams(window.location.search).get("mode") === "guest" ? "guest" : "organizer",
+      settings: { ...DEFAULT_SETTINGS },
+      items: [...INITIAL_SAMPLE_ITEMS],
+      selectedStore: "All",
+      filterType: "all",
+      editingInlineKey: null,
+      cloudEnabled: false,
+      user: null,
+      db: null,
+      appId: typeof __app_id !== "undefined" ? __app_id : "little-arrival-my-registry"
+    };
+
+    // Optional Firebase Initialization (works seamlessly if config is injected or pasted for Google Sites)
+    const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
+    if (rawConfig) {
+      try {
+        const fbConfig = JSON.parse(rawConfig);
+        if (fbConfig && fbConfig.apiKey) {
+          const app = initializeApp(fbConfig);
+          const auth = getAuth(app);
+          state.db = getFirestore(app);
+          state.cloudEnabled = true;
+
+          (async () => {
+            if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+              await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+              await signInAnonymously(auth);
+            }
+          })();
+
+          onAuthStateChanged(auth, (user) => {
+            state.user = user;
+            if (user) startFirestoreSync();
+          });
+        }
+      } catch (e) {
+        console.warn("Running in standalone session mode:", e);
+      }
+    }
+
+    function startFirestoreSync() {
+      if (!state.cloudEnabled || !state.user) return;
+      const settingsRef = doc(state.db, "artifacts", state.appId, "public", "data", "registry_meta", "settings");
+      onSnapshot(settingsRef, async (snap) => {
+        if (snap.exists()) {
+          state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+          renderAll();
+        } else {
+          await setDoc(settingsRef, state.settings);
+        }
+      }, (err) => console.error(err));
+
+      const itemsColRef = collection(state.db, "artifacts", state.appId, "public", "data", "registry_items");
+      onSnapshot(itemsColRef, async (snap) => {
+        const loaded = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        if (loaded.length === 0 && !state.seeded) {
+          state.seeded = true;
+          for (const sample of INITIAL_SAMPLE_ITEMS) {
+            const { id, ...rest } = sample;
+            await addDoc(itemsColRef, rest);
+          }
+        } else {
+          state.items = loaded;
+          renderAll();
+        }
+      }, (err) => console.error(err));
+    }
+
+    // Helper: Format MYR
+    function formatMYR(val) {
+      const n = Number(val) || 0;
+      return "RM " + n.toLocaleString("en-MY", { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+    }
+
+    // Helper: Toast
+    window.showToast = function (msg) {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-message").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+    };
+
+    // Helper: Modal controls
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add("hidden");
+    };
+
+    // Mode Switcher
+    window.setMode = function (newMode) {
+      state.mode = newMode;
+      renderAll();
+    };
+
+    // Inline Text Editing
+    window.editInlineField = function (key, label) {
+      if (state.mode !== "organizer") return;
+      state.editingInlineKey = key;
+      document.getElementById("inline-edit-label").textContent = "Edit " + label;
+      document.getElementById("inline-edit-input").value = state.settings[key] || "";
+      document.getElementById("modal-inline-edit").classList.remove("hidden");
+    };
+
+    window.saveInlineField = async function () {
+      const key = state.editingInlineKey;
+      if (!key) return;
+      const val = document.getElementById("inline-edit-input").value.trim();
+      state.settings[key] = val;
+      closeModal("modal-inline-edit");
+      renderAll();
+      showToast("Text updated!");
+      if (state.cloudEnabled && state.user) {
+        const settingsRef = doc(state.db, "artifacts", state.appId, "public", "data", "registry_meta", "settings");
+        await setDoc(settingsRef, state.settings);
+      }
+    };
+
+    // Settings Modal
+    window.openSettingsModal = function () {
+      document.getElementById("set-brandTitle").value = state.settings.brandTitle;
+      document.getElementById("set-babyTitle").value = state.settings.babyTitle;
+      document.getElementById("set-motherName").value = state.settings.motherName;
+      document.getElementById("set-dueDateLabel").value = state.settings.dueDateLabel;
+      document.getElementById("set-dueDateISO").value = state.settings.dueDateISO;
+      document.getElementById("set-footerPrimary").value = state.settings.footerPrimary;
+      document.getElementById("set-welcomeNote").value = state.settings.welcomeNote;
+      document.getElementById("set-deliveryNote").value = state.settings.deliveryNote;
+      document.getElementById("set-bankName").value = state.settings.bankName;
+      document.getElementById("set-accountNumber").value = state.settings.accountNumber;
+      document.getElementById("set-accountHolder").value = state.settings.accountHolder;
+      document.getElementById("set-duitNowId").value = state.settings.duitNowId;
+      document.getElementById("modal-settings").classList.remove("hidden");
+    };
+
+    window.handleSettingsSubmit = async function (e) {
+      e.preventDefault();
+      state.settings = {
+        ...state.settings,
+        brandTitle: document.getElementById("set-brandTitle").value.trim(),
+        babyTitle: document.getElementById("set-babyTitle").value.trim(),
+        motherName: document.getElementById("set-motherName").value.trim(),
+        dueDateLabel: document.getElementById("set-dueDateLabel").value.trim(),
+        dueDateISO: document.getElementById("set-dueDateISO").value,
+        footerPrimary: document.getElementById("set-footerPrimary").value.trim(),
+        welcomeNote: document.getElementById("set-welcomeNote").value.trim(),
+        deliveryNote: document.getElementById("set-deliveryNote").value.trim(),
+        bankName: document.getElementById("set-bankName").value.trim(),
+        accountNumber: document.getElementById("set-accountNumber").value.trim(),
+        accountHolder: document.getElementById("set-accountHolder").value.trim(),
+        duitNowId: document.getElementById("set-duitNowId").value.trim(),
+      };
+      closeModal("modal-settings");
+      renderAll();
+      showToast("Registry & DuitNow details saved!");
+      if (state.cloudEnabled && state.user) {
+        const settingsRef = doc(state.db, "artifacts", state.appId, "public", "data", "registry_meta", "settings");
+        await setDoc(settingsRef, state.settings);
+      }
+    };
+
+    // Add / Edit Item Modal
+    window.onItemUrlInput = function (url) {
+      const lower = (url || "").toLowerCase();
+      const hint = document.getElementById("url-detect-hint");
+      const storeSelect = document.getElementById("item-store");
+      if (lower.includes("shopee")) {
+        storeSelect.value = "Shopee";
+        hint.textContent = "✨ Auto-detected store: Shopee";
+        hint.classList.remove("hidden");
+      } else if (lower.includes("lazada")) {
+        storeSelect.value = "Lazada";
+        hint.textContent = "✨ Auto-detected store: Lazada";
+        hint.classList.remove("hidden");
+      } else if (lower.includes("tiktok")) {
+        storeSelect.value = "TikTok Shop";
+        hint.textContent = "✨ Auto-detected store: TikTok Shop";
+        hint.classList.remove("hidden");
+      } else {
+        hint.classList.add("hidden");
+      }
+    };
+
+    window.openItemModal = function (itemId) {
+      const item = itemId ? state.items.find((i) => i.id === itemId) : null;
+      document.getElementById("item-modal-heading").textContent = item ? "Edit Registry Item" : "Add Shopee / Gift Item";
+      document.getElementById("item-id").value = item ? item.id : "";
+      document.getElementById("item-url").value = item ? item.url || "" : "";
+      document.getElementById("item-name").value = item ? item.name : "";
+      document.getElementById("item-price").value = item ? item.price : "";
+      document.getElementById("item-store").value = item ? item.store : "Shopee";
+      document.getElementById("item-notes").value = item ? item.notes || "" : "";
+      document.getElementById("item-must-have").checked = item ? Boolean(item.isMustHave) : false;
+      document.getElementById("item-group-buy").checked = item ? Boolean(item.isGroupBuy) : false;
+      document.getElementById("url-detect-hint").classList.add("hidden");
+      document.getElementById("modal-item-form").classList.remove("hidden");
+    };
+
+    window.handleItemFormSubmit = async function (e) {
+      e.preventDefault();
+      const id = document.getElementById("item-id").value;
+      const payload = {
+        url: document.getElementById("item-url").value.trim(),
+        name: document.getElementById("item-name").value.trim(),
+        price: Math.max(0, Number(document.getElementById("item-price").value) || 0),
+        store: document.getElementById("item-store").value,
+        notes: document.getElementById("item-notes").value.trim(),
+        isMustHave: document.getElementById("item-must-have").checked,
+        isGroupBuy: document.getElementById("item-group-buy").checked,
+      };
+
+      if (id) {
+        const idx = state.items.findIndex((i) => i.id === id);
+        if (idx !== -1) {
+          state.items[idx] = { ...state.items[idx], ...payload };
+        }
+        closeModal("modal-item-form");
+        renderAll();
+        showToast("Item updated!");
+        if (state.cloudEnabled && state.user) {
+          await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "registry_items", id), payload);
+        }
+      } else {
+        const newItem = {
+          id: "item_" + Date.now(),
+          ...payload,
+          contributions: [],
+          reservedBy: null,
+          createdAt: Date.now()
+        };
+        state.items.unshift(newItem);
+        closeModal("modal-item-form");
+        renderAll();
+        showToast("Added to baby registry!");
+        if (state.cloudEnabled && state.user) {
+          const { id: _omit, ...cloudPayload } = newItem;
+          await addDoc(collection(state.db, "artifacts", state.appId, "public", "data", "registry_items"), cloudPayload);
+        }
+      }
+    };
+
+    window.deleteItem = async function (id) {
+      state.items = state.items.filter((i) => i.id !== id);
+      renderAll();
+      showToast("Item removed.");
+      if (state.cloudEnabled && state.user) {
+        await deleteDoc(doc(state.db, "artifacts", state.appId, "public", "data", "registry_items", id));
+      }
+    };
+
+    // Reserve Gift Modal
+    window.openReserveModal = function (id) {
+      const item = state.items.find((i) => i.id === id);
+      if (!item) return;
+      document.getElementById("reserve-item-id").value = item.id;
+      document.getElementById("reserve-item-name").textContent = item.name;
+      document.getElementById("reserve-item-meta").textContent = formatMYR(item.price) + " • " + item.store;
+      document.getElementById("reserve-guest-name").value = "";
+      document.getElementById("reserve-guest-msg").value = "";
+      document.getElementById("modal-reserve").classList.remove("hidden");
+    };
+
+    window.handleReserveSubmit = async function (e) {
+      e.preventDefault();
+      const id = document.getElementById("reserve-item-id").value;
+      const guestName = document.getElementById("reserve-guest-name").value.trim();
+      const guestMsg = document.getElementById("reserve-guest-msg").value.trim();
+      const reservedBy = { name: guestName, message: guestMsg, reservedAt: Date.now() };
+      const idx = state.items.findIndex((i) => i.id === id);
+      if (idx !== -1) state.items[idx].reservedBy = reservedBy;
+      closeModal("modal-reserve");
+      renderAll();
+      showToast("Thank you " + guestName + "! Gift reserved.");
+      if (state.cloudEnabled && state.user) {
+        await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "registry_items", id), { reservedBy });
+      }
+    };
+
+    window.unreserveItem = async function (id) {
+      const idx = state.items.findIndex((i) => i.id === id);
+      if (idx !== -1) state.items[idx].reservedBy = null;
+      renderAll();
+      showToast("Item marked available again.");
+      if (state.cloudEnabled && state.user) {
+        await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "registry_items", id), { reservedBy: null });
+      }
+    };
+
+    // Chip-In Modal
+    window.openChipInModal = function (id) {
+      const item = state.items.find((i) => i.id === id);
+      if (!item) return;
+      document.getElementById("chipin-item-id").value = item.id;
+      document.getElementById("chipin-item-name").textContent = item.name;
+      document.getElementById("chipin-bank-display").textContent = state.settings.bankName + " • " + state.settings.accountNumber;
+      document.getElementById("chipin-duitnow-display").textContent = state.settings.duitNowId || "N/A";
+      document.getElementById("chipin-holder-display").textContent = state.settings.accountHolder;
+      document.getElementById("chipin-guest-name").value = "";
+      document.getElementById("chipin-amount").value = 100;
+      document.getElementById("chipin-message").value = "";
+      document.getElementById("modal-chipin").classList.remove("hidden");
+    };
+
+    window.copyBankAccount = function () {
+      copyToClipboard(state.settings.accountNumber);
+      showToast("Account number copied!");
+    };
+
+    window.copyDuitNow = function () {
+      copyToClipboard(state.settings.duitNowId);
+      showToast("DuitNow ID copied!");
+    };
+
+    window.handleChipInSubmit = async function (e) {
+      e.preventDefault();
+      const id = document.getElementById("chipin-item-id").value;
+      const name = document.getElementById("chipin-guest-name").value.trim();
+      const amount = Number(document.getElementById("chipin-amount").value) || 0;
+      const method = document.getElementById("chipin-method").value;
+      const message = document.getElementById("chipin-message").value.trim();
+
+      const idx = state.items.findIndex((i) => i.id === id);
+      if (idx === -1) return;
+      const existing = Array.isArray(state.items[idx].contributions) ? state.items[idx].contributions : [];
+      const updated = [...existing, { id: "c_" + Date.now(), name, amount, method, message, createdAt: Date.now() }];
+      state.items[idx].contributions = updated;
+
+      closeModal("modal-chipin");
+      renderAll();
+      showToast("Terima kasih " + name + "! Contribution logged.");
+      if (state.cloudEnabled && state.user) {
+        await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "registry_items", id), { contributions: updated });
+      }
+    };
+
+    // Share Modal
+    window.openShareModal = function () {
+      const url = new URL(window.location.href);
+      url.searchParams.set("mode", "guest");
+      document.getElementById("share-url-input").value = url.toString();
+      document.getElementById("modal-share").classList.remove("hidden");
+    };
+
+    window.copyShareUrl = function () {
+      const val = document.getElementById("share-url-input").value;
+      copyToClipboard(val);
+      showToast("Link copied to clipboard!");
+    };
+
+    window.shareViaWhatsApp = function () {
+      const link = document.getElementById("share-url-input").value;
+      const msg = `Hi family & friends! 🍼✨\n\nWe're getting ready to welcome ${state.settings.motherName}'s little baby in ${state.settings.dueDateLabel}! Browse baby's wishlist (Shopee links) or chip in towards a group gift via DuitNow here:\n\n${link}\n\nThank you so much for your love and blessings! 💛`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+    };
+
+    function copyToClipboard(text) {
+      const el = document.createElement("textarea");
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+    }
+
+    // Filters
+    window.setStoreFilter = function (st) {
+      state.selectedStore = st;
+      renderAll();
+    };
+
+    window.setTypeFilter = function (tp) {
+      state.filterType = tp;
+      renderAll();
+    };
+
+    window.resetFilters = function () {
+      state.selectedStore = "All";
+      state.filterType = "all";
+      renderAll();
+    };
+
+    function getStoreBadgeClass(store) {
+      if (store === "Shopee") return "bg-[#EE4D2D]/10 text-[#D73211] border-[#EE4D2D]/25";
+      if (store === "Lazada") return "bg-[#0F146D]/10 text-[#0F146D] border-[#0F146D]/20";
+      if (store === "TikTok Shop") return "bg-stone-900/10 text-stone-800 border-stone-900/20";
+      return "bg-[#5B7B6A]/15 text-[#3F594B] border-[#5B7B6A]/30";
+    }
+
+    // Main Render Function
+    function renderAll() {
+      const isOrg = state.mode === "organizer";
+
+      // Mode buttons
+      // Hero, Header & Footer Text
+      document.title = (state.settings.brandTitle || "Little Arrival") + " — Baby Registry";
+      document.getElementById("nav-brand-title").textContent = state.settings.brandTitle;
+      document.getElementById("nav-due-subtitle").textContent = state.settings.dueDateLabel;
+      document.getElementById("hero-due-badge").textContent = "📅 " + state.settings.dueDateLabel;
+      document.getElementById("hero-title").textContent = state.settings.babyTitle;
+      document.getElementById("hero-parents").textContent = "Parents-to-be: " + state.settings.motherName;
+      document.getElementById("hero-welcome").textContent = state.settings.welcomeNote;
+      document.getElementById("hero-delivery-text").textContent = state.settings.deliveryNote;
+      document.getElementById("footer-text").textContent = state.settings.footerPrimary;
+      document.getElementById("footer-subtext").textContent = state.settings.footerSecondary;
+
+      // Countdown calculation
+      if (state.settings.dueDateISO) {
+        const diffDays = Math.ceil((new Date(state.settings.dueDateISO) - new Date()) / (1000 * 60 * 60 * 24));
+        document.getElementById("hero-countdown-badge").textContent = diffDays > 1 ? `✨ ${diffDays} days to go` : "✨ Arriving soon!";
+      }
+
+      // Apply editable hover cue in organizer mode (Header, Banner, and Footer)
+      const editableEls = [
+        "nav-brand-title",
+        "nav-due-subtitle",
+        "hero-due-badge",
+        "hero-title",
+        "hero-parents",
+        "hero-welcome",
+        "hero-delivery-box",
+        "footer-text",
+        "footer-subtext"
+      ];
+      editableEls.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (isOrg) el.classList.add("editable-hover");
+        else el.classList.remove("editable-hover");
+      });
+
+      // Render Store Filters (No Happikiddo / Mothercare)
+      const stores = ["All", "Shopee", "Lazada", "TikTok Shop", "Local Store"];
+      document.getElementById("store-filter-pills").innerHTML =
+        `<span class="text-xs text-stone-400 font-medium mr-1">Store:</span>` +
+        stores.map((st) => `
+          <button onclick="setStoreFilter('${st}')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+            state.selectedStore === st
+              ? "bg-[#5B7B6A]/15 text-[#3F594B] border border-[#5B7B6A]/30"
+              : "bg-white/70 text-stone-500 border border-stone-200/70 hover:text-stone-800"
+          }">${st}</button>
+        `).join("");
+
+      // Render Status Filters
+      const types = [
+        { id: "all", label: "All Items" },
+        { id: "group", label: "Group Buy Only" },
+        { id: "available", label: "Still Needed" }
+      ];
+      document.getElementById("status-filter-pills").innerHTML = types.map((t) => `
+        <button onclick="setTypeFilter('${t.id}')" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+          state.filterType === t.id ? "bg-[#D98A6C]/15 text-[#A85B3E]" : "text-stone-500 hover:text-stone-800"
+        }">${t.label}</button>
+      `).join("");
+
+      // Filter items
+      const filtered = state.items.filter((item) => {
+        if (state.selectedStore !== "All" && item.store !== state.selectedStore) return false;
+        if (state.filterType === "group" && !item.isGroupBuy) return false;
+        if (state.filterType === "available" && !item.isGroupBuy && item.reservedBy) return false;
+        return true;
+      });
+
+      const grid = document.getElementById("items-grid");
+      const emptyState = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      grid.innerHTML = filtered.map((item) => {
+        const isGroup = Boolean(item.isGroupBuy);
+        const isReserved = !isGroup && Boolean(item.reservedBy);
+        const contribs = Array.isArray(item.contributions) ? item.contributions : [];
+
+        return `
+          <div class="flex flex-col justify-between rounded-3xl bg-white border transition-all duration-200 overflow-hidden shadow-xs hover:shadow-md ${
+            isReserved ? "border-emerald-200/90 bg-emerald-50/15" : "border-stone-200/90"
+          }">
+            <div class="p-5 sm:p-6">
+              <!-- Badges & Edit Controls -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${item.isMustHave ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-800 border border-amber-500/30">✨ Must Have</span>` : ""}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStoreBadgeClass(item.store)}">${item.store || "Shopee"}</span>
+                  ${isGroup ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#D98A6C]/15 text-[#A85B3E]">👥 Group Gift</span>` : ""}
+                </div>
+                ${isOrg ? `
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openItemModal('${item.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors">✎ Edit</button>
+                    <button onclick="deleteItem('${item.id}')" class="p-1.5 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">🗑</button>
+                  </div>
+                ` : ""}
+              </div>
+
+              <!-- Name & Price -->
+              <h3 class="font-serif text-lg font-bold text-stone-900 leading-snug mb-1.5">${item.name}</h3>
+              <div class="text-xl font-bold text-[#5B7B6A] mb-3">
+                ${isGroup ? `<span class="text-xs font-medium text-stone-500 mr-1">Est. Price:</span>` : ""}
+                ${formatMYR(item.price)}
+              </div>
+
+              <!-- Notes -->
+              ${item.notes ? `<p class="text-xs sm:text-sm text-stone-600 bg-[#FAF8F5] border border-stone-200/70 rounded-xl p-3 mb-4 leading-relaxed">${item.notes}</p>` : ""}
+
+              <!-- Group Buy Contributors (No Ticker) -->
+              ${isGroup ? `
+                <div class="mt-2 pt-3 border-t border-stone-100">
+                  ${contribs.length > 0 ? `
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2">Chip-In Contributors (${contribs.length})</p>
+                    <div class="space-y-2 max-h-36 overflow-y-auto pr-1">
+                      ${contribs.map((c) => `
+                        <div class="bg-[#FAF8F5] rounded-xl p-2.5 text-xs border border-stone-100">
+                          <div class="flex items-center justify-between font-medium text-stone-800">
+                            <span>💛 ${c.name}</span>
+                            <span class="text-[11px] font-medium text-[#5B7B6A] bg-[#5B7B6A]/10 px-2 py-0.5 rounded-full">Chipped in</span>
+                          </div>
+                          ${c.message ? `<p class="text-stone-500 italic mt-1 text-[11px]">"${c.message}"</p>` : ""}
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : `<p class="text-xs text-stone-400 italic">Open for group contributions via DuitNow or Bank Transfer!</p>`}
+                </div>
+              ` : ""}
+
+              <!-- Standard Item Reserved Banner -->
+              ${isReserved ? `
+                <div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-emerald-800 font-semibold text-xs">✓ Gifted by ${item.reservedBy.name}</span>
+                    ${isOrg ? `<button onclick="unreserveItem('${item.id}')" class="text-[11px] text-emerald-700 underline">Undo</button>` : ""}
+                  </div>
+                  ${item.reservedBy.message ? `<p class="text-xs text-emerald-700/90 mt-1 italic">"${item.reservedBy.message}"</p>` : ""}
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="px-5 sm:px-6 pb-5 pt-2 flex flex-col gap-2">
+              ${item.url ? `
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 hover:bg-stone-200/80 text-stone-800 transition-colors">
+                  <span>🛍 View on ${item.store || "Shopee"} ↗</span>
+                </a>
+              ` : ""}
+
+              ${isGroup ? `
+                <button onclick="openChipInModal('${item.id}')" class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white shadow-xs transition-colors">
+                  💛 Chip In / Contribute
+                </button>
+              ` : isReserved ? `
+                <div class="w-full py-2.5 px-4 rounded-xl text-center text-xs font-semibold bg-emerald-100/70 text-emerald-800 border border-emerald-200">
+                  Already Reserved / Purchased
+                </div>
+              ` : `
+                <button onclick="openReserveModal('${item.id}')" class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#D98A6C] hover:bg-[#C67759] text-white shadow-xs transition-colors">
+                  🎁 Reserve / Mark as Gifted
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>
