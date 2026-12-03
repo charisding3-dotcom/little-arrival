@@ -1456,8 +1456,8 @@
       showToast("Recipient name copied!");
     };
 
-    // Share Modal (short link when GitHub live sync is configured; encoded snapshot fallback otherwise)
-    window.openShareModal = function () {
+    // Share Modal (short link pulling live from GitHub registry-data.json)
+    window.openShareModal = async function () {
       const url = new URL(window.location.origin + window.location.pathname);
       url.searchParams.set("mode", "guest");
       const gh = state.githubConfig || inferGithubRepoFromLocation();
@@ -1469,6 +1469,9 @@
         }
         if (gh.path && gh.path !== "registry-data.json") {
           url.searchParams.set("gh_path", gh.path);
+        }
+        if (gh.token) {
+          await pushToGithubLive(false);
         }
       }
       url.hash = "";
