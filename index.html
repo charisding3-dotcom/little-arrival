@@ -184,6 +184,7 @@
         Show All Items
       </button>
     </div>
+  </main>
 
   <!-- FOOTER (Directly editable in Organizer Mode!) -->
   <footer class="max-w-5xl mx-auto px-4 sm:px-6 py-10 mt-8 border-t border-stone-200/80 text-center text-xs text-stone-400 flex flex-col items-center gap-1.5">
@@ -196,236 +197,51 @@
   </footer>
 
   <!-- ====================================================================== -->
-  <!-- MODAL 1: INLINE TEXT EDITOR MODAL                                      -->
+  <!-- MODAL 4: RESERVE / MARK AS PURCHASED GIFT MODAL                      -->
   <!-- ====================================================================== -->
-  <div id="modal-inline-edit" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200">
-      <div class="flex items-center justify-between mb-3">
-        <h3 id="inline-edit-label" class="font-serif text-xl font-bold text-stone-900">Edit Text</h3>
-        <button onclick="closeModal('modal-inline-edit')" class="p-1.5 rounded-full text-stone-400 hover:text-stone-700">✕</button>
-      </div>
-      <textarea id="inline-edit-input" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A] mb-4"></textarea>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal('modal-inline-edit')" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
-        <button onclick="saveInlineField()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white">Save Text</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ====================================================================== -->
-  <!-- MODAL 2: ADD / EDIT REGISTRY ITEM MODAL                                -->
-  <!-- ====================================================================== -->
-  <div id="modal-item-form" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-auto">
-      <div class="flex items-center justify-between mb-5">
-        <div>
-          <h2 id="item-modal-heading" class="font-serif text-xl sm:text-2xl font-bold text-stone-900">
-            Add Shopee / Gift Item
-          </h2>
-          <p class="text-xs text-stone-500 mt-0.5">
-            Paste a Shopee link or fill in the item name & details directly.
-          </p>
-        </div>
-        <button onclick="closeModal('modal-item-form')" class="p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100">✕</button>
-      </div>
-
-      <form onsubmit="handleItemFormSubmit(event)" class="space-y-4">
-        <input type="hidden" id="item-id" />
-
-        <!-- Shopee / Store Link -->
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1.5">
-            Shopee / Store Link (Optional)
-          </label>
-          <input type="url" id="item-url" oninput="onItemUrlInput(this.value)" placeholder="https://shopee.com.my/product/..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#EE4D2D]" />
-          <p id="url-detect-hint" class="hidden text-[11px] text-[#5B7B6A] font-medium mt-1">
-            ✨ Auto-detected store!
-          </p>
-        </div>
-
-        <!-- Item Name -->
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1.5">
-            Item Name *
-          </label>
-          <input type="text" id="item-name" required placeholder="e.g., Spectra S1 Plus Double Electric Breast Pump" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A]" />
-        </div>
-
-        <!-- Price & Store -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1.5">
-              Estimated Price (RM) *
-            </label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-2.5 text-sm font-semibold text-stone-400">RM</span>
-              <input type="number" id="item-price" required min="1" step="any" placeholder="120" class="w-full pl-11 pr-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A]" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1.5">
-              Store / Platform
-            </label>
-            <select id="item-store" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5B7B6A]">
-              <option value="Shopee">Shopee</option>
-              <option value="Lazada">Lazada</option>
-              <option value="TikTok Shop">TikTok Shop</option>
-              <option value="Local Store">Local Store</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Notes / Variant -->
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1.5">
-            Color, Size, or Helpful Notes
-          </label>
-          <textarea id="item-notes" rows="2" placeholder="e.g., Size 0-3M, Sage Green color, or Preferred/Mall seller..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A]"></textarea>
-        </div>
-
-        <!-- Must Have Toggle -->
-        <label class="cursor-pointer rounded-2xl p-3.5 border border-stone-200 bg-stone-50 hover:border-stone-300 flex items-start gap-3">
-          <input type="checkbox" id="item-must-have" class="mt-1 rounded text-amber-600" />
-          <div>
-            <span class="text-sm font-semibold text-stone-900 block">Highlight as "Must Have"</span>
-            <span class="text-xs text-stone-600">Adds a badge so family & friends know this is a top priority.</span>
-          </div>
-        </label>
-
-        <!-- Group Buy Toggle -->
-        <label class="cursor-pointer rounded-2xl p-3.5 border border-stone-200 bg-stone-50 hover:border-stone-300 flex items-start gap-3">
-          <input type="checkbox" id="item-group-buy" class="mt-1 rounded text-[#D98A6C]" />
-          <div>
-            <span class="text-sm font-semibold text-stone-900 block">Enable Group Buy / Chip-In Pool</span>
-            <span class="text-xs text-stone-600">Allows multiple people to chip in via DuitNow / Bank Transfer for bigger items.</span>
-          </div>
-        </label>
-
-        <div class="pt-2 flex items-center justify-end gap-2.5">
-          <button type="button" onclick="closeModal('modal-item-form')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white shadow-sm">Save Item</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ====================================================================== -->
-  <!-- MODAL 3: SETTINGS & DUITNOW DETAILS MODAL                              -->
-  <!-- ====================================================================== -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-auto">
-      <div class="flex items-center justify-between mb-5">
-        <div>
-          <h2 class="font-serif text-xl sm:text-2xl font-bold text-stone-900">Edit Registry & DuitNow Info</h2>
-          <p class="text-xs text-stone-500 mt-0.5">All fields below can also be edited directly on the page.</p>
-        </div>
-        <button onclick="closeModal('modal-settings')" class="p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100">✕</button>
-      </div>
-
-      <form onsubmit="handleSettingsSubmit(event)" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Header Brand Title</label>
-            <input type="text" id="set-brandTitle" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Registry Hero Title</label>
-            <input type="text" id="set-babyTitle" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Parents-to-be Names</label>
-            <input type="text" id="set-motherName" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Arrival Label</label>
-            <input type="text" id="set-dueDateLabel" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Estimated Due Date</label>
-            <input type="date" id="set-dueDateISO" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-700 mb-1">Footer Text</label>
-            <input type="text" id="set-footerPrimary" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1">Welcome Note</label>
-          <textarea id="set-welcomeNote" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1">Delivery Address & Phone</label>
-          <input type="text" id="set-deliveryNote" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm" />
-        </div>
-
-        <div class="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-4 space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#5B7B6A]">💳 Group Buy Transfer Details (Malaysia)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 mb-1">Bank Name</label>
-              <input type="text" id="set-bankName" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 mb-1">Account Number</label>
-              <input type="text" id="set-accountNumber" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 mb-1">Account Holder</label>
-              <input type="text" id="set-accountHolder" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-stone-700 mb-1">DuitNow ID / Phone</label>
-              <input type="text" id="set-duitNowId" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2.5">
-          <button type="button" onclick="closeModal('modal-settings')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white shadow-sm">Save Details</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ====================================================================== -->
-  <!-- MODAL 4: RESERVE STANDARD GIFT MODAL                                   -->
-  <!-- ====================================================================== -->
-  <div id="modal-reserve" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200">
+  <div id="modal-reserve" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 my-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif text-xl font-bold text-stone-900">Reserve This Gift</h3>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Reserve or Mark as Purchased</h3>
         <button onclick="closeModal('modal-reserve')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
       </div>
       <div class="bg-[#FAF8F5] rounded-2xl p-3.5 border border-stone-200/80 mb-4">
-        <p class="text-xs text-stone-500 mb-0.5">You are reserving:</p>
+        <p class="text-xs text-stone-500 mb-0.5">Selected item:</p>
         <p id="reserve-item-name" class="font-semibold text-stone-900 text-sm"></p>
         <p id="reserve-item-meta" class="text-xs font-semibold text-[#5B7B6A] mt-1"></p>
       </div>
       <form onsubmit="handleReserveSubmit(event)" class="space-y-4">
         <input type="hidden" id="reserve-item-id" />
+
+        <!-- Status Choice: Reserved vs Purchased -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Status</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-800 has-[:checked]:border-[#D98A6C] has-[:checked]:bg-[#D98A6C]/10 has-[:checked]:text-[#A85B3E]">
+              <input type="radio" name="reserve-status" id="reserve-status-reserved" value="Reserved" checked class="accent-[#D98A6C]" />
+              <span>🎁 Reserved</span>
+            </label>
+            <label class="cursor-pointer flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-800 has-[:checked]:border-[#5B7B6A] has-[:checked]:bg-[#5B7B6A]/10 has-[:checked]:text-[#3F594B]">
+              <input type="radio" name="reserve-status" id="reserve-status-purchased" value="Purchased" class="accent-[#5B7B6A]" />
+              <span>🛍 Purchased</span>
+            </label>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold text-stone-700 mb-1.5">Your Name(s) *</label>
-          <input type="text" id="reserve-guest-name" required placeholder="e.g., Auntie Linda & Uncle Chong" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+          <input type="text" id="reserve-guest-name" required placeholder="e.g., Auntie Linda & Uncle Chong" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#D98A6C]" />
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Gift Note (Optional)</label>
-          <textarea id="reserve-guest-msg" rows="2" placeholder="e.g., Ordered on Shopee, sending to your house!" class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Comment / Gift Note for the Parents</label>
+          <textarea id="reserve-guest-msg" rows="3" placeholder="e.g., Already bought on Shopee! Chose the sage green color—arriving around next Tuesday." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#D98A6C]"></textarea>
+          <p class="text-[11px] text-stone-400 mt-1">Share color/size notes, delivery timing, or a sweet wish for baby.</p>
         </div>
+
         <div class="pt-2 flex justify-end gap-2.5">
           <button type="button" onclick="closeModal('modal-reserve')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#D98A6C] hover:bg-[#C67759] text-white">Confirm Reservation</button>
+          <button type="submit" id="reserve-submit-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#D98A6C] hover:bg-[#C67759] text-white">Save Gift Note</button>
         </div>
       </form>
     </div>
@@ -533,6 +349,159 @@
       <button onclick="shareViaWhatsApp()" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white font-semibold text-sm shadow-sm mb-3">
         <span>💬 Share via WhatsApp</span>
       </button>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: INLINE TEXT EDITOR MODAL                                      -->
+  <!-- ====================================================================== -->
+  <div id="modal-inline-edit" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="inline-edit-label" class="font-serif text-lg font-bold text-stone-900">Edit Text</h3>
+        <button onclick="closeModal('modal-inline-edit')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <textarea id="inline-edit-input" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#5B7B6A] mb-4"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-inline-edit')" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+        <button type="button" onclick="saveInlineField()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: ADD / EDIT ITEM MODAL                                         -->
+  <!-- ====================================================================== -->
+  <div id="modal-item-form" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="item-modal-heading" class="font-serif text-xl font-bold text-stone-900">Add Shopee / Gift Item</h3>
+        <button onclick="closeModal('modal-item-form')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <form onsubmit="handleItemFormSubmit(event)" class="space-y-4">
+        <input type="hidden" id="item-id" />
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Shopee / Lazada / Store Link (Optional)</label>
+          <input type="url" id="item-url" oninput="onItemUrlInput(this.value)" placeholder="https://shopee.com.my/..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+          <p id="url-detect-hint" class="hidden text-[11px] text-[#5B7B6A] font-medium mt-1"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Item Name *</label>
+          <input type="text" id="item-name" required placeholder="e.g., Pigeon Wide-Neck Bottle Twin Pack" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Estimated Price (RM) *</label>
+            <input type="number" id="item-price" required min="0" step="any" placeholder="120" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Store</label>
+            <select id="item-store" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
+              <option value="Shopee">Shopee</option>
+              <option value="Lazada">Lazada</option>
+              <option value="TikTok Shop">TikTok Shop</option>
+              <option value="Local Store">Local Store</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Color, Size, or Notes</label>
+          <textarea id="item-notes" rows="2" placeholder="Size, color preference, or delivery notes..." class="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
+        </div>
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200 cursor-pointer">
+            <input type="checkbox" id="item-must-have" class="mt-0.5" />
+            <span class="text-xs"><strong class="text-stone-900 block">Highlight as "Must Have"</strong><span class="text-stone-500">Adds a priority badge on the item card.</span></span>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-stone-50 border border-stone-200 cursor-pointer">
+            <input type="checkbox" id="item-group-buy" class="mt-0.5" />
+            <span class="text-xs"><strong class="text-stone-900 block">Enable Group Buy / Chip-In Pool</strong><span class="text-stone-500">Lets family & friends contribute via DuitNow / Bank Transfer.</span></span>
+          </label>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-item-form')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 3: DUITNOW & REGISTRY SETTINGS MODAL                             -->
+  <!-- ====================================================================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-xl font-bold text-stone-900">Edit DuitNow / Bank & Registry Info</h3>
+        <button onclick="closeModal('modal-settings')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <form onsubmit="handleSettingsSubmit(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Brand Title</label>
+            <input type="text" id="set-brandTitle" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Registry Title</label>
+            <input type="text" id="set-babyTitle" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Parents-to-be</label>
+            <input type="text" id="set-motherName" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Arrival Label</label>
+            <input type="text" id="set-dueDateLabel" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Due Date (Countdown)</label>
+            <input type="date" id="set-dueDateISO" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Footer Text</label>
+            <input type="text" id="set-footerPrimary" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Welcome Note</label>
+          <textarea id="set-welcomeNote" rows="2" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">Delivery Address</label>
+          <input type="text" id="set-deliveryNote" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+        </div>
+        <div class="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-xs font-bold text-stone-800">DuitNow / Bank Transfer Details</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1">Bank Name</label>
+              <input type="text" id="set-bankName" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1">Account Number</label>
+              <input type="text" id="set-accountNumber" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1">Account Holder</label>
+              <input type="text" id="set-accountHolder" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-stone-600 mb-1">DuitNow ID / Phone</label>
+              <input type="text" id="set-duitNowId" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-settings')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white">Save Details</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -871,15 +840,20 @@
       }
     };
 
-    // Reserve Gift Modal
-    window.openReserveModal = function (id) {
+    // Reserve Gift Modal (supports Reserved or Purchased + comment/note editing)
+    window.openReserveModal = function (id, defaultStatus) {
       const item = state.items.find((i) => i.id === id);
       if (!item) return;
+      const existing = item.reservedBy || {};
+      const statusToUse = defaultStatus || existing.status || "Reserved";
+
       document.getElementById("reserve-item-id").value = item.id;
       document.getElementById("reserve-item-name").textContent = item.name;
       document.getElementById("reserve-item-meta").textContent = formatMYR(item.price) + " • " + item.store;
-      document.getElementById("reserve-guest-name").value = "";
-      document.getElementById("reserve-guest-msg").value = "";
+      document.getElementById("reserve-status-reserved").checked = statusToUse === "Reserved";
+      document.getElementById("reserve-status-purchased").checked = statusToUse === "Purchased";
+      document.getElementById("reserve-guest-name").value = existing.name || "";
+      document.getElementById("reserve-guest-msg").value = existing.message || "";
       document.getElementById("modal-reserve").classList.remove("hidden");
     };
 
@@ -888,12 +862,20 @@
       const id = document.getElementById("reserve-item-id").value;
       const guestName = document.getElementById("reserve-guest-name").value.trim();
       const guestMsg = document.getElementById("reserve-guest-msg").value.trim();
-      const reservedBy = { name: guestName, message: guestMsg, reservedAt: Date.now() };
+      const status = document.querySelector('input[name="reserve-status"]:checked')?.value || "Reserved";
+      const existing = state.items.find((i) => i.id === id)?.reservedBy;
+      const reservedBy = {
+        name: guestName,
+        message: guestMsg,
+        status: status,
+        reservedAt: existing?.reservedAt || Date.now(),
+        updatedAt: Date.now()
+      };
       const idx = state.items.findIndex((i) => i.id === id);
       if (idx !== -1) state.items[idx].reservedBy = reservedBy;
       closeModal("modal-reserve");
       renderAll();
-      showToast("Thank you " + guestName + "! Gift reserved.");
+      showToast(`Thank you ${guestName}! Marked as ${status.toLowerCase()}.`);
       if (state.cloudEnabled && state.user) {
         await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "registry_items", id), { reservedBy });
       }
@@ -1014,6 +996,23 @@
       const isOrg = state.mode === "organizer";
 
       // Mode buttons
+      const orgBtn = document.getElementById("btn-mode-organizer");
+      const guestBtn = document.getElementById("btn-mode-guest");
+      if (orgBtn && guestBtn) {
+        if (isOrg) {
+          orgBtn.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-white text-stone-900 shadow-sm";
+          guestBtn.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-stone-600 hover:text-stone-900";
+        } else {
+          guestBtn.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all bg-white text-stone-900 shadow-sm";
+          orgBtn.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all text-stone-600 hover:text-stone-900";
+        }
+      }
+
+      const toolbar = document.getElementById("organizer-toolbar");
+      const hint = document.getElementById("organizer-hint-text");
+      if (toolbar) toolbar.classList.toggle("hidden", !isOrg);
+      if (hint) hint.classList.toggle("hidden", !isOrg);
+
       // Hero, Header & Footer Text
       document.title = (state.settings.brandTitle || "Little Arrival") + " — Baby Registry";
       document.getElementById("nav-brand-title").textContent = state.settings.brandTitle;
@@ -1128,34 +1127,42 @@
               <!-- Notes -->
               ${item.notes ? `<p class="text-xs sm:text-sm text-stone-600 bg-[#FAF8F5] border border-stone-200/70 rounded-xl p-3 mb-4 leading-relaxed">${item.notes}</p>` : ""}
 
-              <!-- Group Buy Contributors (No Ticker) -->
-              ${isGroup ? `
-                <div class="mt-2 pt-3 border-t border-stone-100">
-                  ${contribs.length > 0 ? `
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2">Chip-In Contributors (${contribs.length})</p>
-                    <div class="space-y-2 max-h-36 overflow-y-auto pr-1">
-                      ${contribs.map((c) => `
-                        <div class="bg-[#FAF8F5] rounded-xl p-2.5 text-xs border border-stone-100">
-                          <div class="flex items-center justify-between font-medium text-stone-800">
-                            <span>💛 ${c.name}</span>
-                            <span class="text-[11px] font-medium text-[#5B7B6A] bg-[#5B7B6A]/10 px-2 py-0.5 rounded-full">Chipped in</span>
-                          </div>
-                          ${c.message ? `<p class="text-stone-500 italic mt-1 text-[11px]">"${c.message}"</p>` : ""}
-                        </div>
-                      `).join("")}
+              <!-- Standard Item Reserved / Purchased Banner & Comment -->
+              ${isReserved ? `
+                <div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-emerald-900 font-semibold text-xs">
+                      ${item.reservedBy.status === "Purchased" ? "🛍 Purchased" : "✓ Reserved"} by ${item.reservedBy.name}
+                    </span>
+                    <div class="flex items-center gap-2">
+                      <button onclick="openReserveModal('${item.id}', '${item.reservedBy.status || "Reserved"}')" class="text-[11px] font-medium text-emerald-800 underline">Edit Note</button>
+                      ${isOrg ? `<button onclick="unreserveItem('${item.id}')" class="text-[11px] text-emerald-700 underline">Undo</button>` : ""}
                     </div>
-                  ` : `<p class="text-xs text-stone-400 italic">Open for group contributions via DuitNow or Bank Transfer!</p>`}
+                  </div>
+                  ${item.reservedBy.message ? `
+                    <div class="mt-2 bg-white/80 border border-emerald-200/70 rounded-xl px-3 py-2 text-xs text-stone-700 leading-relaxed">
+                      <span class="text-[10px] font-semibold uppercase tracking-wide text-emerald-700 block mb-0.5">Comment / Note</span>
+                      "${item.reservedBy.message}"
+                    </div>
+                  ` : `<p class="text-[11px] text-emerald-700/80 mt-1 italic">No comment added yet.</p>`}
                 </div>
               ` : ""}
 
-              <!-- Standard Item Reserved Banner -->
-              ${isReserved ? `
-                <div class="mt-2 bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-emerald-800 font-semibold text-xs">✓ Gifted by ${item.reservedBy.name}</span>
-                    ${isOrg ? `<button onclick="unreserveItem('${item.id}')" class="text-[11px] text-emerald-700 underline">Undo</button>` : ""}
-                  </div>
-                  ${item.reservedBy.message ? `<p class="text-xs text-emerald-700/90 mt-1 italic">"${item.reservedBy.message}"</p>` : ""}
+              <!-- Group Buy Contributor Wishes -->
+              ${isGroup && contribs.length > 0 ? `
+                <div class="mt-3 pt-3 border-t border-stone-100 space-y-2 max-h-40 overflow-y-auto pr-1">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                    Chip-In Contributors & Wishes (${contribs.length})
+                  </p>
+                  ${contribs.map((c) => `
+                    <div class="bg-[#FAF8F5] rounded-xl p-2.5 text-xs border border-stone-100">
+                      <div class="flex items-center justify-between font-medium text-stone-800">
+                        <span>💛 ${c.name}</span>
+                        <span class="text-[11px] font-medium text-[#5B7B6A] bg-[#5B7B6A]/10 px-2 py-0.5 rounded-full">Chipped in</span>
+                      </div>
+                      ${c.message ? `<p class="text-stone-500 italic mt-1 text-[11px]">"${c.message}"</p>` : ""}
+                    </div>
+                  `).join("")}
                 </div>
               ` : ""}
             </div>
@@ -1173,13 +1180,23 @@
                   💛 Chip In / Contribute
                 </button>
               ` : isReserved ? `
-                <div class="w-full py-2.5 px-4 rounded-xl text-center text-xs font-semibold bg-emerald-100/70 text-emerald-800 border border-emerald-200">
-                  Already Reserved / Purchased
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 py-2.5 px-3 rounded-xl text-center text-xs font-semibold bg-emerald-100/70 text-emerald-800 border border-emerald-200">
+                    ${item.reservedBy.status === "Purchased" ? "Marked as Purchased" : "Already Reserved"}
+                  </div>
+                  <button onclick="openReserveModal('${item.id}', '${item.reservedBy.status || "Reserved"}')" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 transition-colors">
+                    ✎ Note
+                  </button>
                 </div>
               ` : `
-                <button onclick="openReserveModal('${item.id}')" class="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-[#D98A6C] hover:bg-[#C67759] text-white shadow-xs transition-colors">
-                  🎁 Reserve / Mark as Gifted
-                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="openReserveModal('${item.id}', 'Reserved')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-[#D98A6C] hover:bg-[#C67759] text-white shadow-xs transition-colors">
+                    🎁 Reserve
+                  </button>
+                  <button onclick="openReserveModal('${item.id}', 'Purchased')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white shadow-xs transition-colors">
+                    🛍 Purchased
+                  </button>
+                </div>
               `}
             </div>
           </div>
