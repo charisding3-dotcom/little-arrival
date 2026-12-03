@@ -339,8 +339,8 @@
         <h3 class="font-serif text-xl font-bold text-stone-900">Share Baby Registry</h3>
         <button onclick="closeModal('modal-share')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
       </div>
-      <p class="text-sm text-stone-600 mb-4 leading-relaxed">
-        Share your Google Site link or send a ready-made WhatsApp message to family & friends!
+      <p class="text-sm text-stone-600 mb-3 leading-relaxed">
+        This link includes your current registry items, text edits, and reservations so anyone who opens it sees your latest updates.
       </p>
       <div class="flex items-center gap-2 bg-[#FAF8F5] border border-stone-200 p-2 rounded-2xl mb-4">
         <input type="text" id="share-url-input" readonly class="w-full bg-transparent text-xs text-stone-600 px-2 focus:outline-none" />
@@ -513,6 +513,8 @@
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    const STORAGE_KEY = "little_arrival_registry_v1";
+
     // Default Registry State
     const DEFAULT_SETTINGS = {
       brandTitle: "Little Arrival",
@@ -587,11 +589,90 @@
       }
     ];
 
+    // Encode/decode UTF-8 safely for URL hash snapshots (#data=...)
+    function encodeSnapshot(payload) {
+      try {
+        const json = JSON.stringify(payload);
+        const bytes = new TextEncoder().encode(json);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      } catch (e) {
+        console.warn("Failed to encode share snapshot:", e);
+        return null;
+      }
+    }
+
+    function decodeSnapshot(hashStr) {
+      try {
+        if (!hashStr || !hashStr.includes("data=")) return null;
+        const match = hashStr.match(/data=([A-Za-z0-9\-_]+)/);
+        if (!match) return null;
+        let b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const json = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(json);
+        if (parsed && Array.isArray(parsed.items)) {
+          return {
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            items: parsed.items
+          };
+        }
+        return null;
+      } catch (e) {
+        console.warn("Failed to decode share snapshot:", e);
+        return null;
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items)) {
+          return {
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            items: parsed.items
+          };
+        }
+      } catch (e) {
+        console.warn("LocalStorage read error:", e);
+      }
+      return null;
+    }
+
+    function persistLocalState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            settings: state.settings,
+            items: state.items,
+            savedAt: Date.now()
+          })
+        );
+      } catch (e) {
+        console.warn("LocalStorage write error:", e);
+      }
+    }
+
+    const hashSnapshot = decodeSnapshot(window.location.hash);
+    const localSnapshot = loadLocalState();
+    const initialData = hashSnapshot || localSnapshot;
+
     // App State
     let state = {
       mode: new URLSearchParams(window.location.search).get("mode") === "guest" ? "guest" : "organizer",
-      settings: { ...DEFAULT_SETTINGS },
-      items: [...INITIAL_SAMPLE_ITEMS],
+      settings: initialData ? initialData.settings : { ...DEFAULT_SETTINGS },
+      items: initialData ? initialData.items : [...INITIAL_SAMPLE_ITEMS],
       selectedStore: "All",
       filterType: "all",
       editingInlineKey: null,
@@ -600,6 +681,22 @@
       db: null,
       appId: typeof __app_id !== "undefined" ? __app_id : "little-arrival-my-registry"
     };
+
+    if (hashSnapshot) {
+      persistLocalState();
+    }
+
+    // Sync edits across browser tabs on the same device
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        const updated = loadLocalState();
+        if (updated) {
+          state.settings = updated.settings;
+          state.items = updated.items;
+          renderAll();
+        }
+      }
+    });
 
     // Optional Firebase Initialization (works seamlessly if config is injected or pasted for Google Sites)
     const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
@@ -636,6 +733,7 @@
       onSnapshot(settingsRef, async (snap) => {
         if (snap.exists()) {
           state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+          persistLocalState();
           renderAll();
         } else {
           await setDoc(settingsRef, state.settings);
@@ -654,6 +752,7 @@
           }
         } else {
           state.items = loaded;
+          persistLocalState();
           renderAll();
         }
       }, (err) => console.error(err));
@@ -699,6 +798,7 @@
       if (!key) return;
       const val = document.getElementById("inline-edit-input").value.trim();
       state.settings[key] = val;
+      persistLocalState();
       closeModal("modal-inline-edit");
       renderAll();
       showToast("Text updated!");
@@ -742,6 +842,7 @@
         accountHolder: document.getElementById("set-accountHolder").value.trim(),
         duitNowId: document.getElementById("set-duitNowId").value.trim(),
       };
+      persistLocalState();
       closeModal("modal-settings");
       renderAll();
       showToast("Registry & DuitNow details saved!");
@@ -806,6 +907,7 @@
         if (idx !== -1) {
           state.items[idx] = { ...state.items[idx], ...payload };
         }
+        persistLocalState();
         closeModal("modal-item-form");
         renderAll();
         showToast("Item updated!");
@@ -821,6 +923,7 @@
           createdAt: Date.now()
         };
         state.items.unshift(newItem);
+        persistLocalState();
         closeModal("modal-item-form");
         renderAll();
         showToast("Added to baby registry!");
@@ -833,6 +936,7 @@
 
     window.deleteItem = async function (id) {
       state.items = state.items.filter((i) => i.id !== id);
+      persistLocalState();
       renderAll();
       showToast("Item removed.");
       if (state.cloudEnabled && state.user) {
@@ -873,6 +977,7 @@
       };
       const idx = state.items.findIndex((i) => i.id === id);
       if (idx !== -1) state.items[idx].reservedBy = reservedBy;
+      persistLocalState();
       closeModal("modal-reserve");
       renderAll();
       showToast(`Thank you ${guestName}! Marked as ${status.toLowerCase()}.`);
@@ -884,6 +989,7 @@
     window.unreserveItem = async function (id) {
       const idx = state.items.findIndex((i) => i.id === id);
       if (idx !== -1) state.items[idx].reservedBy = null;
+      persistLocalState();
       renderAll();
       showToast("Item marked available again.");
       if (state.cloudEnabled && state.user) {
@@ -929,6 +1035,7 @@
       const existing = Array.isArray(state.items[idx].contributions) ? state.items[idx].contributions : [];
       const updated = [...existing, { id: "c_" + Date.now(), name, amount, method, message, createdAt: Date.now() }];
       state.items[idx].contributions = updated;
+      persistLocalState();
 
       closeModal("modal-chipin");
       renderAll();
@@ -938,10 +1045,15 @@
       }
     };
 
-    // Share Modal
+    // Share Modal (includes encoded snapshot of current items & edits)
     window.openShareModal = function () {
       const url = new URL(window.location.href);
       url.searchParams.set("mode", "guest");
+      const encoded = encodeSnapshot({
+        settings: state.settings,
+        items: state.items
+      });
+      url.hash = encoded ? "data=" + encoded : "";
       document.getElementById("share-url-input").value = url.toString();
       document.getElementById("modal-share").classList.remove("hidden");
     };
