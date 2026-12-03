@@ -143,6 +143,12 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openCloudSyncModal()" class="flex items-center gap-1.5 text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-800 px-3.5 py-2 rounded-xl transition-colors">
+          <span id="cloud-status-dot">☁️ Cloud Sync</span>
+        </button>
+        <button onclick="openGithubSyncModal()" class="flex items-center gap-1.5 text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-800 px-3.5 py-2 rounded-xl transition-colors">
+          <span id="github-status-dot">🐙 GitHub Live</span>
+        </button>
         <button onclick="openSettingsModal()" class="flex items-center gap-1.5 text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-800 px-3.5 py-2 rounded-xl transition-colors">
           <span>💳 Edit DuitNow / Bank Info</span>
         </button>
@@ -197,32 +203,32 @@
   </footer>
 
   <!-- ====================================================================== -->
-  <!-- MODAL 4: RESERVE / MARK AS PURCHASED GIFT MODAL                      -->
+  <!-- MODAL 4: RESERVE / PURCHASED & COMMENT MODAL                           -->
   <!-- ====================================================================== -->
   <div id="modal-reserve" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 my-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif text-xl font-bold text-stone-900">Reserve or Mark as Purchased</h3>
+        <h3 class="font-serif text-xl font-bold text-stone-900">Reserve or Mark Purchased</h3>
         <button onclick="closeModal('modal-reserve')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
       </div>
+
       <div class="bg-[#FAF8F5] rounded-2xl p-3.5 border border-stone-200/80 mb-4">
-        <p class="text-xs text-stone-500 mb-0.5">Selected item:</p>
         <p id="reserve-item-name" class="font-semibold text-stone-900 text-sm"></p>
         <p id="reserve-item-meta" class="text-xs font-semibold text-[#5B7B6A] mt-1"></p>
       </div>
+
       <form onsubmit="handleReserveSubmit(event)" class="space-y-4">
         <input type="hidden" id="reserve-item-id" />
 
-        <!-- Status Choice: Reserved vs Purchased -->
         <div>
-          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Status</label>
+          <label class="block text-xs font-semibold text-stone-700 mb-1.5">Gift Status</label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-800 has-[:checked]:border-[#D98A6C] has-[:checked]:bg-[#D98A6C]/10 has-[:checked]:text-[#A85B3E]">
-              <input type="radio" name="reserve-status" id="reserve-status-reserved" value="Reserved" checked class="accent-[#D98A6C]" />
-              <span>🎁 Reserved</span>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer text-xs font-semibold text-stone-800">
+              <input type="radio" id="reserve-status-reserved" name="reserve-status" value="Reserved" checked />
+              <span>🎁 Reserve Gift</span>
             </label>
-            <label class="cursor-pointer flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-800 has-[:checked]:border-[#5B7B6A] has-[:checked]:bg-[#5B7B6A]/10 has-[:checked]:text-[#3F594B]">
-              <input type="radio" name="reserve-status" id="reserve-status-purchased" value="Purchased" class="accent-[#5B7B6A]" />
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer text-xs font-semibold text-stone-800">
+              <input type="radio" id="reserve-status-purchased" name="reserve-status" value="Purchased" />
               <span>🛍 Purchased</span>
             </label>
           </div>
@@ -365,6 +371,60 @@
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeModal('modal-inline-edit')" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Cancel</button>
         <button type="button" onclick="saveInlineField()" class="px-5 py-2 rounded-xl text-sm font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1B: GITHUB REPO LIVE SYNC MODAL                                  -->
+  <!-- ====================================================================== -->
+  <div id="modal-github-sync" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-stone-200 my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#5B7B6A]">No Firebase Needed</span>
+          <h3 class="font-serif text-xl font-bold text-stone-900">GitHub Repo Live Sync</h3>
+        </div>
+        <button onclick="closeModal('modal-github-sync')" class="p-2 rounded-full text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <p class="text-xs text-stone-600 leading-relaxed mb-4">
+        Saves your latest registry to <code class="bg-stone-100 px-1.5 py-0.5 rounded">registry-data.json</code> in your GitHub repo. Anyone opening your shared link automatically reads the latest file live!
+      </p>
+      <div class="space-y-3 mb-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">GitHub Username *</label>
+            <input type="text" id="gh-owner" placeholder="e.g., yourusername" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Repository Name *</label>
+            <input type="text" id="gh-repo" placeholder="e.g., little-arrival" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Branch</label>
+            <input type="text" id="gh-branch" value="main" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">JSON File Path</label>
+            <input type="text" id="gh-path" value="registry-data.json" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">GitHub Personal Access Token (for Organizer publishing)</label>
+          <input type="password" id="gh-token" placeholder="github_pat_... (Contents: Read & Write)" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          <p class="text-[11px] text-stone-400 mt-1">
+            Visitors opening your link don't need a token—they read <code class="bg-stone-100 px-1 rounded">registry-data.json</code> publicly. Save Owner + Repo so guests always fetch live edits!
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
+        <button type="button" onclick="disconnectGithubConfig()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50">Disconnect</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="pushToGithubNow()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800">Push Now</button>
+          <button type="button" onclick="saveGithubConfig()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-[#5B7B6A] hover:bg-[#4A6758] text-white">Save & Enable</button>
+        </div>
       </div>
     </div>
   </div>
@@ -514,6 +574,8 @@
     import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const STORAGE_KEY = "little_arrival_registry_v1";
+    const FIREBASE_CONFIG_KEY = "little_arrival_firebase_config_v1";
+    const GITHUB_SYNC_KEY = "little_arrival_github_sync_v1";
 
     // Default Registry State
     const DEFAULT_SETTINGS = {
@@ -668,6 +730,29 @@
     const localSnapshot = loadLocalState();
     const initialData = hashSnapshot || localSnapshot;
 
+    function getSavedGithubConfig() {
+      try {
+        const saved = localStorage.getItem(GITHUB_SYNC_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      // Also allow pre-filling owner/repo via query params (?gh_owner=...&gh_repo=...) so shared links fetch live JSON automatically
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const owner = params.get("gh_owner");
+        const repo = params.get("gh_repo");
+        if (owner && repo) {
+          return {
+            owner: owner.trim(),
+            repo: repo.trim(),
+            branch: (params.get("gh_branch") || "main").trim(),
+            path: (params.get("gh_path") || "registry-data.json").trim(),
+            token: ""
+          };
+        }
+      } catch (e) {}
+      return null;
+    }
+
     // App State
     let state = {
       mode: new URLSearchParams(window.location.search).get("mode") === "guest" ? "guest" : "organizer",
@@ -677,6 +762,8 @@
       filterType: "all",
       editingInlineKey: null,
       cloudEnabled: false,
+      githubEnabled: false,
+      githubConfig: getSavedGithubConfig(),
       user: null,
       db: null,
       appId: typeof __app_id !== "undefined" ? __app_id : "little-arrival-my-registry"
@@ -684,6 +771,208 @@
 
     if (hashSnapshot) {
       persistLocalState();
+    }
+
+    function renderGithubStatus() {
+      const dot = document.getElementById("github-status-dot");
+      if (!dot) return;
+      dot.textContent = state.githubEnabled ? "🐙 GitHub Live" : "🐙 GitHub Sync";
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const binary = atob(b64.replace(/\n/g, ""));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    // Fetch latest registry-data.json from GitHub so shared links always reflect edits
+    async function fetchFromGithubLive(cfg, applyImmediately = true) {
+      if (!cfg || !cfg.owner || !cfg.repo) return null;
+      const branch = cfg.branch || "main";
+      const filePath = cfg.path || "registry-data.json";
+      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(branch)}/${filePath}?t=${Date.now()}`;
+      try {
+        const res = await fetch(rawUrl, { cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && Array.isArray(data.items)) {
+          const merged = {
+            settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
+            items: data.items
+          };
+          if (applyImmediately) {
+            state.settings = merged.settings;
+            state.items = merged.items;
+            persistLocalState();
+            renderAll();
+          }
+          return merged;
+        }
+      } catch (e) {
+        console.warn("GitHub live fetch skipped/failed:", e);
+      }
+      return null;
+    }
+
+    // Push current state to registry-data.json via GitHub Contents API
+    let _ghPushTimer = null;
+    let _ghPushInFlight = false;
+    async function pushToGithubLive(showFeedback = false) {
+      const cfg = state.githubConfig;
+      if (!cfg || !cfg.owner || !cfg.repo || !cfg.token) return false;
+      if (_ghPushInFlight) return false;
+      _ghPushInFlight = true;
+      try {
+        const branch = cfg.branch || "main";
+        const filePath = cfg.path || "registry-data.json";
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${filePath}`;
+
+        // Check existing file SHA if present
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: "application/vnd.github+json"
+          }
+        });
+        if (getRes.ok) {
+          const existingJson = await getRes.json();
+          sha = existingJson.sha || null;
+        }
+
+        const payload = {
+          settings: state.settings,
+          items: state.items,
+          updatedAt: Date.now()
+        };
+        const contentBase64 = utf8ToBase64(JSON.stringify(payload, null, 2));
+
+        const body = {
+          message: "Update Little Arrival baby registry",
+          content: contentBase64,
+          branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${cfg.token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          const errText = await putRes.text();
+          console.warn("GitHub push error:", errText);
+          if (showFeedback) showToast("GitHub push failed. Check token & repo permissions.");
+          return false;
+        }
+        if (showFeedback) showToast("Published live to GitHub!");
+        return true;
+      } catch (e) {
+        console.warn("GitHub push exception:", e);
+        if (showFeedback) showToast("Network error while pushing to GitHub.");
+        return false;
+      } finally {
+        _ghPushInFlight = false;
+      }
+    }
+
+    function scheduleGithubSync() {
+      persistLocalState();
+      if (!state.githubEnabled || !state.githubConfig?.token) return;
+      clearTimeout(_ghPushTimer);
+      _ghPushTimer = setTimeout(() => {
+        pushToGithubLive(false);
+      }, 600);
+    }
+
+    window.openGithubSyncModal = function () {
+      const cfg = state.githubConfig || {};
+      document.getElementById("gh-owner").value = cfg.owner || "";
+      document.getElementById("gh-repo").value = cfg.repo || "";
+      document.getElementById("gh-branch").value = cfg.branch || "main";
+      document.getElementById("gh-path").value = cfg.path || "registry-data.json";
+      document.getElementById("gh-token").value = cfg.token || "";
+      document.getElementById("modal-github-sync").classList.remove("hidden");
+    };
+
+    window.saveGithubConfig = async function () {
+      const owner = document.getElementById("gh-owner").value.trim();
+      const repo = document.getElementById("gh-repo").value.trim();
+      const branch = (document.getElementById("gh-branch").value || "main").trim();
+      const path = (document.getElementById("gh-path").value || "registry-data.json").trim();
+      const token = document.getElementById("gh-token").value.trim();
+
+      if (!owner || !repo) {
+        showToast("Please enter both GitHub Username and Repository Name.");
+        return;
+      }
+
+      const cfg = { owner, repo, branch, path, token };
+      state.githubConfig = cfg;
+      state.githubEnabled = true;
+      localStorage.setItem(GITHUB_SYNC_KEY, JSON.stringify(cfg));
+      renderGithubStatus();
+      closeModal("modal-github-sync");
+
+      if (token) {
+        showToast("GitHub Live Sync saved! Publishing current registry...");
+        await pushToGithubLive(true);
+      } else {
+        showToast("GitHub Live Sync enabled! Fetching latest data...");
+        await fetchFromGithubLive(cfg, true);
+      }
+    };
+
+    window.pushToGithubNow = async function () {
+      const owner = document.getElementById("gh-owner").value.trim();
+      const repo = document.getElementById("gh-repo").value.trim();
+      const branch = (document.getElementById("gh-branch").value || "main").trim();
+      const path = (document.getElementById("gh-path").value || "registry-data.json").trim();
+      const token = document.getElementById("gh-token").value.trim();
+      if (!owner || !repo || !token) {
+        showToast("Enter Username, Repo, and Personal Access Token to push.");
+        return;
+      }
+      state.githubConfig = { owner, repo, branch, path, token };
+      state.githubEnabled = true;
+      localStorage.setItem(GITHUB_SYNC_KEY, JSON.stringify(state.githubConfig));
+      renderGithubStatus();
+      await pushToGithubLive(true);
+    };
+
+    window.disconnectGithubConfig = function () {
+      localStorage.removeItem(GITHUB_SYNC_KEY);
+      state.githubConfig = null;
+      state.githubEnabled = false;
+      renderGithubStatus();
+      closeModal("modal-github-sync");
+      showToast("Disconnected GitHub Live Sync.");
+    };
+
+    if (state.githubConfig && state.githubConfig.owner && state.githubConfig.repo) {
+      state.githubEnabled = true;
+      renderGithubStatus();
+      // Pull latest live edits on load (unless user just opened a freshly encoded hash snapshot)
+      if (!hashSnapshot) {
+        fetchFromGithubLive(state.githubConfig, true);
+      }
     }
 
     // Sync edits across browser tabs on the same device
@@ -698,39 +987,112 @@
       }
     });
 
-    // Optional Firebase Initialization (works seamlessly if config is injected or pasted for Google Sites)
-    const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
-    if (rawConfig) {
+    // Optional Firebase Initialization (from window global or saved browser config)
+    let activeFirebaseApp = null;
+    let unsubFirestoreSettings = null;
+    let unsubFirestoreItems = null;
+
+    function parseFirebaseConfigJson(rawText) {
+      if (!rawText) return null;
+      const trimmed = rawText.trim();
+      // Support either raw JSON or pasting "const firebaseConfig = { ... };"
+      const objectMatch = trimmed.match(/\{[\s\S]*\}/);
+      if (!objectMatch) return null;
+      // Convert unquoted JS keys like apiKey: "..." into valid JSON if pasted directly from Firebase console
+      const normalizedJson = objectMatch[0]
+        .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, "}");
+      const parsed = JSON.parse(normalizedJson);
+      return parsed && parsed.apiKey && parsed.projectId ? parsed : null;
+    }
+
+    function initFirebaseSync(rawConfigStr) {
       try {
-        const fbConfig = JSON.parse(rawConfig);
-        if (fbConfig && fbConfig.apiKey) {
-          const app = initializeApp(fbConfig);
-          const auth = getAuth(app);
-          state.db = getFirestore(app);
-          state.cloudEnabled = true;
-
-          (async () => {
-            if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-              await signInWithCustomToken(auth, __initial_auth_token);
-            } else {
-              await signInAnonymously(auth);
-            }
-          })();
-
-          onAuthStateChanged(auth, (user) => {
-            state.user = user;
-            if (user) startFirestoreSync();
-          });
+        const fbConfig = parseFirebaseConfigJson(rawConfigStr);
+        if (!fbConfig) {
+          state.cloudEnabled = false;
+          renderCloudStatus();
+          return;
         }
+        if (typeof unsubFirestoreSettings === "function") unsubFirestoreSettings();
+        if (typeof unsubFirestoreItems === "function") unsubFirestoreItems();
+
+        activeFirebaseApp = activeFirebaseApp || initializeApp(fbConfig);
+        const auth = getAuth(activeFirebaseApp);
+        state.db = getFirestore(activeFirebaseApp);
+        state.cloudEnabled = true;
+        renderCloudStatus();
+
+        (async () => {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        })();
+
+        onAuthStateChanged(auth, (user) => {
+          state.user = user;
+          if (user) startFirestoreSync();
+        });
       } catch (e) {
-        console.warn("Running in standalone session mode:", e);
+        console.warn("Firebase connection error:", e);
+        state.cloudEnabled = false;
+        renderCloudStatus();
       }
     }
+
+    function renderCloudStatus() {
+      const dot = document.getElementById("cloud-status-dot");
+      if (!dot) return;
+      dot.textContent = state.cloudEnabled ? "☁️ Synced" : "☁️ Cloud Sync";
+    }
+
+    const savedCloudConfig = localStorage.getItem(FIREBASE_CONFIG_KEY);
+    const globalFirebaseConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
+    if (savedCloudConfig || globalFirebaseConfig) {
+      initFirebaseSync(savedCloudConfig || globalFirebaseConfig);
+    }
+
+    window.openCloudSyncModal = function () {
+      const input = document.getElementById("cloud-config-input");
+      if (input) {
+        input.value = localStorage.getItem(FIREBASE_CONFIG_KEY) || "";
+      }
+      const modal = document.getElementById("modal-cloud-sync");
+      if (modal) {
+        modal.classList.remove("hidden");
+      }
+    };
+
+    window.saveCloudConfig = function () {
+      const input = document.getElementById("cloud-config-input");
+      const raw = input ? input.value.trim() : "";
+      const parsed = parseFirebaseConfigJson(raw);
+      if (!parsed) {
+        showToast("Please paste a valid Firebase config containing apiKey & projectId.");
+        return;
+      }
+      localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(parsed, null, 2));
+      closeModal("modal-cloud-sync");
+      initFirebaseSync(JSON.stringify(parsed));
+      showToast("Firebase Cloud Sync connected!");
+    };
+
+    window.disconnectCloudConfig = function () {
+      localStorage.removeItem(FIREBASE_CONFIG_KEY);
+      state.cloudEnabled = false;
+      state.user = null;
+      renderCloudStatus();
+      closeModal("modal-cloud-sync");
+      showToast("Disconnected from Firebase Cloud Sync.");
+    };
 
     function startFirestoreSync() {
       if (!state.cloudEnabled || !state.user) return;
       const settingsRef = doc(state.db, "artifacts", state.appId, "public", "data", "registry_meta", "settings");
-      onSnapshot(settingsRef, async (snap) => {
+      unsubFirestoreSettings = onSnapshot(settingsRef, async (snap) => {
         if (snap.exists()) {
           state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
           persistLocalState();
@@ -741,7 +1103,7 @@
       }, (err) => console.error(err));
 
       const itemsColRef = collection(state.db, "artifacts", state.appId, "public", "data", "registry_items");
-      onSnapshot(itemsColRef, async (snap) => {
+      unsubFirestoreItems = onSnapshot(itemsColRef, async (snap) => {
         const loaded = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         if (loaded.length === 0 && !state.seeded) {
@@ -798,7 +1160,7 @@
       if (!key) return;
       const val = document.getElementById("inline-edit-input").value.trim();
       state.settings[key] = val;
-      persistLocalState();
+      scheduleGithubSync();
       closeModal("modal-inline-edit");
       renderAll();
       showToast("Text updated!");
@@ -842,7 +1204,7 @@
         accountHolder: document.getElementById("set-accountHolder").value.trim(),
         duitNowId: document.getElementById("set-duitNowId").value.trim(),
       };
-      persistLocalState();
+      scheduleGithubSync();
       closeModal("modal-settings");
       renderAll();
       showToast("Registry & DuitNow details saved!");
@@ -907,7 +1269,7 @@
         if (idx !== -1) {
           state.items[idx] = { ...state.items[idx], ...payload };
         }
-        persistLocalState();
+        scheduleGithubSync();
         closeModal("modal-item-form");
         renderAll();
         showToast("Item updated!");
@@ -923,7 +1285,7 @@
           createdAt: Date.now()
         };
         state.items.unshift(newItem);
-        persistLocalState();
+        scheduleGithubSync();
         closeModal("modal-item-form");
         renderAll();
         showToast("Added to baby registry!");
@@ -936,7 +1298,7 @@
 
     window.deleteItem = async function (id) {
       state.items = state.items.filter((i) => i.id !== id);
-      persistLocalState();
+      scheduleGithubSync();
       renderAll();
       showToast("Item removed.");
       if (state.cloudEnabled && state.user) {
@@ -977,7 +1339,7 @@
       };
       const idx = state.items.findIndex((i) => i.id === id);
       if (idx !== -1) state.items[idx].reservedBy = reservedBy;
-      persistLocalState();
+      scheduleGithubSync();
       closeModal("modal-reserve");
       renderAll();
       showToast(`Thank you ${guestName}! Marked as ${status.toLowerCase()}.`);
@@ -989,7 +1351,7 @@
     window.unreserveItem = async function (id) {
       const idx = state.items.findIndex((i) => i.id === id);
       if (idx !== -1) state.items[idx].reservedBy = null;
-      persistLocalState();
+      scheduleGithubSync();
       renderAll();
       showToast("Item marked available again.");
       if (state.cloudEnabled && state.user) {
@@ -1035,7 +1397,7 @@
       const existing = Array.isArray(state.items[idx].contributions) ? state.items[idx].contributions : [];
       const updated = [...existing, { id: "c_" + Date.now(), name, amount, method, message, createdAt: Date.now() }];
       state.items[idx].contributions = updated;
-      persistLocalState();
+      scheduleGithubSync();
 
       closeModal("modal-chipin");
       renderAll();
@@ -1045,10 +1407,20 @@
       }
     };
 
-    // Share Modal (includes encoded snapshot of current items & edits)
+    // Share Modal (includes GitHub live params when configured + encoded snapshot fallback)
     window.openShareModal = function () {
       const url = new URL(window.location.href);
       url.searchParams.set("mode", "guest");
+      if (state.githubConfig?.owner && state.githubConfig?.repo) {
+        url.searchParams.set("gh_owner", state.githubConfig.owner);
+        url.searchParams.set("gh_repo", state.githubConfig.repo);
+        if (state.githubConfig.branch && state.githubConfig.branch !== "main") {
+          url.searchParams.set("gh_branch", state.githubConfig.branch);
+        }
+        if (state.githubConfig.path && state.githubConfig.path !== "registry-data.json") {
+          url.searchParams.set("gh_path", state.githubConfig.path);
+        }
+      }
       const encoded = encodeSnapshot({
         settings: state.settings,
         items: state.items
@@ -1124,6 +1496,12 @@
       const hint = document.getElementById("organizer-hint-text");
       if (toolbar) toolbar.classList.toggle("hidden", !isOrg);
       if (hint) hint.classList.toggle("hidden", !isOrg);
+      renderCloudStatus();
+      renderGithubStatus();
+      const cloudBadge = document.getElementById("cloud-status-badge");
+      if (cloudBadge) {
+        cloudBadge.textContent = state.cloudEnabled ? "☁️ Live Sync On" : "☁️ Sync Setup";
+      }
 
       // Hero, Header & Footer Text
       document.title = (state.settings.brandTitle || "Little Arrival") + " — Baby Registry";
