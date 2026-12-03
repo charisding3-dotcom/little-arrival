@@ -88,42 +88,85 @@
   <!-- Main Content -->
   <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- HERO BANNER (Every text portion is directly editable in Organizer Mode!) -->
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F3EFE8] via-[#FAF6F0] to-[#EFE6DC] border border-stone-200/90 p-6 sm:p-9 mb-6 shadow-sm">
-      <div class="relative z-10 max-w-3xl">
-        <div class="inline-flex flex-wrap items-center gap-2 mb-3">
-          <span id="hero-due-badge" onclick="editInlineField('dueDateLabel', 'Arrival Month / Label')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#5B7B6A]/15 text-[#3F594B]">
-            📅 Early January 2027
-          </span>
-          <span id="hero-countdown-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#D98A6C]/15 text-[#A85B3E]">
-            ✨ Countdown active
-          </span>
+    <!-- MAIN BABY'S ARRIVAL HERO BANNER -->
+    <section id="hero-banner-section" class="mb-6 rounded-3xl bg-gradient-to-br from-[#F3EFE8] via-[#FAF6F0] to-[#EFE6DC] border border-stone-200/90 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span id="hero-due-badge" onclick="editInlineField('dueDateLabel', 'Arrival Label')" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#5B7B6A]/15 text-[#3F594B]">
+          📅 Early January 2027
+        </span>
+        <span id="hero-countdown-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-[#D98A6C]/15 text-[#A85B3E]">
+          ✨ Arriving soon
+        </span>
+      </div>
+      <h1 id="hero-title" onclick="editInlineField('babyTitle', 'Registry Title')" class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 tracking-tight mb-1.5 inline-block">
+        Baby's Arrival Registry
+      </h1>
+      <p id="hero-parents" onclick="editInlineField('motherName', 'Parents-to-be')" class="text-sm font-semibold text-[#5B7B6A] mb-3">
+        Parents-to-be: Baby's Parents
+      </p>
+      <p id="hero-welcome" onclick="editInlineField('welcomeNote', 'Welcome Message')" class="text-sm sm:text-base text-stone-600 leading-relaxed mb-4">
+        We are counting down the days until our little bundle of joy arrives!
+      </p>
+      <div id="hero-delivery-box" onclick="editInlineField('deliveryNote', 'Delivery Address')" class="inline-flex items-start gap-2 bg-white/85 border border-stone-200/80 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-stone-700">
+        <span>📍</span>
+        <span id="hero-delivery-text">Delivery Address: Click to add delivery address &amp; contact number</span>
+      </div>
+    </section>
+
+    <!-- EDITABLE TRANSFER & DUITNOW DETAILS SECTION (Below Main Hero Banner) -->
+    <section id="transfer-details-section" class="mb-6 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#5B7B6A] block">DuitNow &amp; Bank Transfer</span>
+          <h2 id="transfer-section-title" onclick="editInlineField('transferTitle', 'Transfer Section Heading')" class="font-serif text-lg sm:text-xl font-bold text-stone-900">
+            Gift &amp; Chip-In Transfer Details
+          </h2>
+        </div>
+        <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FAF8F5] hover:bg-stone-100 text-stone-700 border border-stone-200 transition-colors">
+          ✎ Edit All
+        </button>
+      </div>
+
+      <p id="transfer-section-note" onclick="editInlineField('transferNote', 'Transfer Instructions Note')" class="text-xs sm:text-sm text-stone-600 mb-4 leading-relaxed">
+        Prefer to send a blessing via DuitNow or online transfer? Copy the details below and include your name as reference.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-stone-200/80 rounded-2xl px-3.5 py-2.5">
+          <div class="min-w-0">
+            <span class="text-[10px] text-stone-400 block">Bank &amp; Account No.</span>
+            <span id="banner-bank-display" onclick="editInlineField('accountNumber', 'Bank Account Number')" class="font-bold text-stone-900 truncate block">
+              Maybank • 1140 1234 5678
+            </span>
+          </div>
+          <button type="button" onclick="copyBankAccount()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium shrink-0">
+            Copy
+          </button>
         </div>
 
-        <!-- Editable Title -->
-        <h1 id="hero-title" onclick="editInlineField('babyTitle', 'Registry Title')" class="font-serif text-3xl sm:text-4xl font-bold text-stone-900 tracking-tight mb-2">
-          Baby's Arrival Registry
-        </h1>
-
-        <!-- Editable Parents Name -->
-        <p id="hero-parents" onclick="editInlineField('motherName', 'Parents-to-be Names')" class="text-sm sm:text-base font-medium text-[#5B7B6A] mb-3">
-          Parents-to-be: Baby's Parents
-        </p>
-
-        <!-- Editable Welcome Message -->
-        <p id="hero-welcome" onclick="editInlineField('welcomeNote', 'Welcome Message')" class="text-stone-600 text-sm sm:text-base leading-relaxed mb-4">
-          We are counting down the days until our little bundle of joy arrives in early January! Your love and prayers mean the world to us. If you'd like to bless baby with a gift, we've curated items we truly need—or you can chip in towards big-ticket essentials below.
-        </p>
-
-        <!-- Editable Delivery Address -->
-        <div id="hero-delivery-box" onclick="editInlineField('deliveryNote', 'Delivery Address & Phone Note')" class="inline-flex items-start gap-2 bg-white/85 backdrop-blur-sm border border-stone-200/80 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-stone-700">
-          <span class="text-[#D98A6C] shrink-0">📍</span>
-          <span id="hero-delivery-text">Delivery Address: Click to add delivery address & contact number</span>
+        <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-stone-200/80 rounded-2xl px-3.5 py-2.5">
+          <div class="min-w-0">
+            <span class="text-[10px] text-stone-400 block">DuitNow ID / Phone</span>
+            <span id="banner-duitnow-display" onclick="editInlineField('duitNowId', 'DuitNow ID / Phone')" class="font-bold text-stone-900 truncate block">
+              012-345 6789
+            </span>
+          </div>
+          <button type="button" onclick="copyDuitNow()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium shrink-0">
+            Copy
+          </button>
         </div>
 
-        <p id="organizer-hint-text" class="mt-3 text-[11px] text-stone-400">
-          💡 Tip: Click directly on any header, banner, or footer text to edit it anytime.
-        </p>
+        <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-stone-200/80 rounded-2xl px-3.5 py-2.5">
+          <div class="min-w-0">
+            <span class="text-[10px] text-stone-400 block">Recipient Name</span>
+            <span id="banner-holder-display" onclick="editInlineField('accountHolder', 'Account Holder Name')" class="font-bold text-stone-900 truncate block">
+              Account Holder Name
+            </span>
+          </div>
+          <button type="button" onclick="copyToClipboard(state.settings.accountHolder); showToast('Recipient name copied!')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-medium shrink-0">
+            Copy
+          </button>
+        </div>
       </div>
     </section>
 
@@ -586,6 +629,8 @@
       dueDateISO: "2027-01-08",
       welcomeNote: "We are counting down the days until our little bundle of joy arrives in early January! Your love and prayers mean the world to us. If you'd like to bless baby with a gift, we've curated items we truly need—or you can chip in towards big-ticket essentials below.",
       deliveryNote: "Delivery Address: Click to add delivery address & contact number",
+      transferTitle: "Gift & Chip-In Transfer Details",
+      transferNote: "Prefer to send a blessing via DuitNow or online transfer? Copy the details below and include your name as reference.",
       footerPrimary: "Made with 💛 for Baby's Arrival",
       footerSecondary: "Prices in Malaysian Ringgit (MYR) • Thank you for celebrating with us",
       bankName: "Maybank",
@@ -1384,27 +1429,9 @@
       showToast("DuitNow ID copied!");
     };
 
-    window.handleChipInSubmit = async function (e) {
-      e.preventDefault();
-      const id = document.getElementById("chipin-item-id").value;
-      const name = document.getElementById("chipin-guest-name").value.trim();
-      const amount = Number(document.getElementById("chipin-amount").value) || 0;
-      const method = document.getElementById("chipin-method").value;
-      const message = document.getElementById("chipin-message").value.trim();
-
-      const idx = state.items.findIndex((i) => i.id === id);
-      if (idx === -1) return;
-      const existing = Array.isArray(state.items[idx].contributions) ? state.items[idx].contributions : [];
-      const updated = [...existing, { id: "c_" + Date.now(), name, amount, method, message, createdAt: Date.now() }];
-      state.items[idx].contributions = updated;
-      scheduleGithubSync();
-
-      closeModal("modal-chipin");
-      renderAll();
-      showToast("Terima kasih " + name + "! Contribution logged.");
-      if (state.cloudEnabled && state.user) {
-        await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "registry_items", id), { contributions: updated });
-      }
+    window.copyRecipientName = function () {
+      copyToClipboard(state.settings.accountHolder);
+      showToast("Recipient name copied!");
     };
 
     // Share Modal (includes GitHub live params when configured + encoded snapshot fallback)
@@ -1478,6 +1505,10 @@
     // Main Render Function
     function renderAll() {
       const isOrg = state.mode === "organizer";
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val ?? "";
+      };
 
       // Mode buttons
       const orgBtn = document.getElementById("btn-mode-organizer");
@@ -1494,8 +1525,10 @@
 
       const toolbar = document.getElementById("organizer-toolbar");
       const hint = document.getElementById("organizer-hint-text");
+      const editTransferBtn = document.getElementById("btn-edit-transfer-modal");
       if (toolbar) toolbar.classList.toggle("hidden", !isOrg);
       if (hint) hint.classList.toggle("hidden", !isOrg);
+      if (editTransferBtn) editTransferBtn.classList.toggle("hidden", !isOrg);
       renderCloudStatus();
       renderGithubStatus();
       const cloudBadge = document.getElementById("cloud-status-badge");
@@ -1503,25 +1536,30 @@
         cloudBadge.textContent = state.cloudEnabled ? "☁️ Live Sync On" : "☁️ Sync Setup";
       }
 
-      // Hero, Header & Footer Text
+      // Hero, Transfer Details, Header & Footer Text
       document.title = (state.settings.brandTitle || "Little Arrival") + " — Baby Registry";
-      document.getElementById("nav-brand-title").textContent = state.settings.brandTitle;
-      document.getElementById("nav-due-subtitle").textContent = state.settings.dueDateLabel;
-      document.getElementById("hero-due-badge").textContent = "📅 " + state.settings.dueDateLabel;
-      document.getElementById("hero-title").textContent = state.settings.babyTitle;
-      document.getElementById("hero-parents").textContent = "Parents-to-be: " + state.settings.motherName;
-      document.getElementById("hero-welcome").textContent = state.settings.welcomeNote;
-      document.getElementById("hero-delivery-text").textContent = state.settings.deliveryNote;
-      document.getElementById("footer-text").textContent = state.settings.footerPrimary;
-      document.getElementById("footer-subtext").textContent = state.settings.footerSecondary;
+      setText("nav-brand-title", state.settings.brandTitle);
+      setText("nav-due-subtitle", state.settings.dueDateLabel);
+      setText("hero-due-badge", "📅 " + (state.settings.dueDateLabel || ""));
+      setText("hero-title", state.settings.babyTitle);
+      setText("hero-parents", "Parents-to-be: " + (state.settings.motherName || ""));
+      setText("hero-welcome", state.settings.welcomeNote);
+      setText("hero-delivery-text", state.settings.deliveryNote);
+      setText("transfer-section-title", state.settings.transferTitle);
+      setText("transfer-section-note", state.settings.transferNote);
+      setText("banner-bank-display", `${state.settings.bankName || "Bank"} • ${state.settings.accountNumber || ""}`);
+      setText("banner-duitnow-display", state.settings.duitNowId || "N/A");
+      setText("banner-holder-display", state.settings.accountHolder || "");
+      setText("footer-text", state.settings.footerPrimary);
+      setText("footer-subtext", state.settings.footerSecondary);
 
       // Countdown calculation
       if (state.settings.dueDateISO) {
         const diffDays = Math.ceil((new Date(state.settings.dueDateISO) - new Date()) / (1000 * 60 * 60 * 24));
-        document.getElementById("hero-countdown-badge").textContent = diffDays > 1 ? `✨ ${diffDays} days to go` : "✨ Arriving soon!";
+        setText("hero-countdown-badge", diffDays > 1 ? `✨ ${diffDays} days to go` : "✨ Arriving soon!");
       }
 
-      // Apply editable hover cue in organizer mode (Header, Banner, and Footer)
+      // Apply editable hover cue in organizer mode (Header, Banner, Transfer Card, and Footer)
       const editableEls = [
         "nav-brand-title",
         "nav-due-subtitle",
@@ -1530,6 +1568,11 @@
         "hero-parents",
         "hero-welcome",
         "hero-delivery-box",
+        "transfer-section-title",
+        "transfer-section-note",
+        "banner-bank-display",
+        "banner-duitnow-display",
+        "banner-holder-display",
         "footer-text",
         "footer-subtext"
       ];
